@@ -112,6 +112,34 @@ class ProjectImage(db.Model):
     
     project = db.relationship('Project', backref=db.backref('images', lazy=True, cascade="all, delete-orphan"))
 
+class Documentation(db.Model):
+    __tablename__ = 'dokumentasi'
+    id = db.Column(db.Integer, primary_key=True)
+    keterangan = db.Column(db.Text, nullable=False)
+    foto_utama_url = db.Column(db.String(255), nullable=False)
+    orientasi_utama = db.Column(db.String(20), default='landscape')
+    is_visible = db.Column(db.Boolean, default=True, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class DocumentationPhoto(db.Model):
+    __tablename__ = 'foto_dokumentasi'
+    id = db.Column(db.Integer, primary_key=True)
+    dokumentasi_id = db.Column(db.Integer, db.ForeignKey('dokumentasi.id', ondelete='CASCADE'), nullable=False, index=True)
+    foto_url = db.Column(db.String(255), nullable=False)
+    keterangan = db.Column(db.Text, nullable=True, default='')
+    orientasi = db.Column(db.String(20), default='landscape')
+    urutan = db.Column(db.Integer, default=0)
+
+    documentation = db.relationship(
+        'Documentation',
+        backref=db.backref(
+            'photos',
+            lazy=True,
+            cascade='all, delete-orphan',
+            order_by='DocumentationPhoto.urutan.asc(), DocumentationPhoto.id.asc()'
+        )
+    )
+
 class Message(db.Model):
     __tablename__ = 'messages'
     id = db.Column(db.Integer, primary_key=True)

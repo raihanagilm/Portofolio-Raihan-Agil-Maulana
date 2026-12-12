@@ -238,3 +238,27 @@ WHERE
         SELECT id
         FROM projects
     );
+
+-- 6. Tabel Dokumentasi & Foto Pendukung
+CREATE TABLE IF NOT EXISTS dokumentasi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    keterangan TEXT NOT NULL,
+    foto_utama_url VARCHAR(255) NOT NULL,
+    orientasi_utama VARCHAR(20) DEFAULT 'landscape',
+    is_visible BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_dokumentasi_visible (is_visible)
+);
+
+CREATE TABLE IF NOT EXISTS foto_dokumentasi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dokumentasi_id INT NOT NULL,
+    foto_url VARCHAR(255) NOT NULL,
+    keterangan TEXT,
+    orientasi VARCHAR(20) DEFAULT 'landscape',
+    urutan INT DEFAULT 0,
+    INDEX idx_foto_dokumentasi_doc (dokumentasi_id),
+    CONSTRAINT fk_foto_dokumentasi_doc
+        FOREIGN KEY (dokumentasi_id) REFERENCES dokumentasi(id)
+        ON DELETE CASCADE
+);

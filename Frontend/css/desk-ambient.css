@@ -1,0 +1,237 @@
+/* ═══════ DESK AMBIENT: WINDOW LIGHT, TREE SHADOW, WIND & LEAVES ═══════ */
+.desk-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #f3efe6;
+  background-image:
+    radial-gradient(ellipse 22% 40% at 17% 42%, rgba(255, 248, 230, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 68% 64% at 48% 48%, rgba(255, 253, 248, 0.88) 0%, rgba(239, 234, 223, 0.65) 56%, rgba(221, 214, 200, 0.85) 100%);
+}
+
+/* Window frame: 2 parallel mullions + 1 transom, fading out toward the tree side */
+.window-frame-shadow {
+  position: absolute;
+  inset: -10%;
+  background:
+    linear-gradient(100deg,
+      transparent 0 14%,
+      rgba(45, 38, 30, 0.1) 14% 16.5%,
+      transparent 16.5% 31%,
+      rgba(45, 38, 30, 0.1) 31% 33.5%,
+      transparent 33.5%),
+    linear-gradient(-14deg,
+      transparent 0 55%,
+      rgba(45, 38, 30, 0.09) 55% 58%,
+      transparent 58%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 72%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 72%);
+  filter: blur(9px);
+  animation: windowShift 16s ease-in-out infinite alternate;
+}
+
+@keyframes windowShift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(12px, 8px) scale(1.02); }
+}
+
+/* Tree shadow (top right) */
+.tree-shadow-sway {
+  position: absolute;
+  top: -24px;
+  right: -20px;
+  width: 480px;
+  max-width: 70vw;
+  height: auto;
+  opacity: 0.2;
+  filter: blur(4px);
+  transform-origin: 95% 5%;
+  transition: opacity 0.4s ease;
+  animation: treeGentle 5.5s ease-in-out infinite;
+}
+
+.tree-shadow-sway.is-gusting {
+  animation: treeStrongGust 1.8s ease-in-out;
+}
+
+@keyframes treeGentle {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  28% { transform: rotate(-5deg) skewX(2.2deg); }
+  54% { transform: rotate(-1.5deg) skewX(0.6deg); }
+  78% { transform: rotate(-6.5deg) skewX(2.8deg); }
+}
+
+@keyframes treeStrongGust {
+  0% { transform: rotate(0deg) skewX(0deg); }
+  20% { transform: rotate(-10deg) skewX(5deg); }
+  45% { transform: rotate(-4deg) skewX(2deg); }
+  70% { transform: rotate(-11deg) skewX(5.5deg); }
+  100% { transform: rotate(0deg) skewX(0deg); }
+}
+
+/* Wind gust layer: soft air sweep + streak lines */
+.wind-gust-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wind-sweep {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 38vw;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 244, 0.72) 45%, transparent);
+  filter: blur(22px);
+  opacity: 0;
+  transform: translateX(110vw) skewX(-14deg);
+}
+
+.wind-streaks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wind-streak {
+  fill: none;
+  stroke: rgba(78, 68, 54, 0.42);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 260 1600;
+  stroke-dashoffset: 260;
+  opacity: 0;
+}
+
+.wind-gust-layer.is-blowing .wind-sweep {
+  animation: windSweep 1.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.wind-gust-layer.is-blowing .wind-streak {
+  animation: windStreak 1.5s ease-out forwards;
+}
+
+.wind-gust-layer.is-blowing .wind-streak:nth-child(2) { animation-delay: 0.1s; }
+.wind-gust-layer.is-blowing .wind-streak:nth-child(3) { animation-delay: 0.22s; }
+.wind-gust-layer.is-blowing .wind-streak:nth-child(4) { animation-delay: 0.32s; }
+.wind-gust-layer.is-blowing .wind-streak:nth-child(5) { animation-delay: 0.45s; }
+.wind-gust-layer.is-blowing .wind-streak:nth-child(6) { animation-delay: 0.56s; }
+
+@keyframes windSweep {
+  0% { transform: translateX(110vw) skewX(-14deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(-45vw) skewX(-14deg); opacity: 0; }
+}
+
+@keyframes windStreak {
+  0% { stroke-dashoffset: 260; opacity: 0; }
+  15% { opacity: 1; }
+  100% { stroke-dashoffset: -1300; opacity: 0; }
+}
+
+/* Click area over the tree shadow + hover hint */
+.tree-wind-trigger {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(480px, 46vw);
+  height: min(400px, 50vh);
+  z-index: 16;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tree-wind-trigger:focus-visible {
+  outline: 2px dashed rgba(30, 58, 138, 0.5);
+  outline-offset: -6px;
+}
+
+body.book-is-open .tree-wind-trigger {
+  pointer-events: none;
+}
+
+.tree-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  z-index: 17;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tree-hint.is-visible {
+  opacity: 1;
+}
+
+.tree-hint-ripple::before,
+.tree-hint-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(60, 52, 40, 0.42);
+  animation: hintRipple 3.2s ease-out infinite;
+}
+
+.tree-hint-ripple::after {
+  animation-delay: 1.6s;
+}
+
+@keyframes hintRipple {
+  0% { transform: scale(0.35); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* Real leaves carried by the wind */
+#drifting-leaves {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.real-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter:
+    drop-shadow(-3px 6px 3px rgba(32, 24, 16, 0.2))
+    drop-shadow(-10px 14px 10px rgba(32, 24, 16, 0.16));
+}
+
+.real-leaf-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .tree-shadow-sway {
+    width: 300px;
+    max-width: 80vw;
+  }
+
+  .tree-wind-trigger,
+  .tree-hint {
+    display: none;
+  }
+}

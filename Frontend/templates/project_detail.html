@@ -1,146 +1,534 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ project.title }} - Detail Proyek</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <!-- Google Fonts: Inter & Playfair Display -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
-    <!-- Swiper CSS for Gallery -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
-    
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background-color: #f8f9fc;
-            color: #1e293b;
-        }
-        h1, h2, h3, .font-playfair {
-            font-family: 'Playfair Display', serif;
-        }
-        .text-accent { color: #ec4899; }
-        .bg-accent { background-color: #ec4899; }
-        .border-accent { border-color: #ec4899; }
-        .text-accent-hover:hover { color: #be185d; }
-        .bg-accent-hover:hover { background-color: #be185d; }
-        
-        /* Swiper overrides */
-        .swiper-button-next, .swiper-button-prev { color: #1e293b; background: rgba(255,255,255,0.8); border-radius: 50%; width: 40px; height: 40px; }
-        .swiper-button-next:after, .swiper-button-prev:after { font-size: 16px; font-weight: bold; }
-        .swiper-pagination-bullet-active { background: #ec4899; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{ project.title }} | Detail Proyek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/publik.css?v=5">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    .detail-stage {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      perspective: 2200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 10;
+    }
+
+    .detail-book {
+      position: relative;
+      width: min(95vw, 500px);
+      height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      transform-style: preserve-3d;
+    }
+
+    .detail-left-pages,
+    .detail-right-pages {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-book);
+    }
+
+    @media (min-width: 768px) {
+      .detail-book {
+        width: min(92vw, 1380px);
+        height: min(88dvh, 760px);
+      }
+
+      .detail-left-pages,
+      .detail-right-pages {
+        width: 50%;
+      }
+
+      .detail-left-pages {
+        left: 0;
+        border-radius: var(--radius) 3px 3px var(--radius);
+        border-right: 1px solid #cbd5e1;
+        box-shadow:
+          -12px 20px 45px -15px rgba(15, 23, 42, 0.16),
+          inset -14px 0 24px -14px rgba(15, 23, 42, 0.14);
+      }
+
+      .detail-right-pages {
+        left: 50%;
+        border-radius: 3px var(--radius) var(--radius) 3px;
+        box-shadow:
+          12px 20px 45px -15px rgba(15, 23, 42, 0.16),
+          inset 14px 0 24px -14px rgba(15, 23, 42, 0.12);
+      }
+
+      .detail-flip-sheet {
+        left: 50% !important;
+        width: 50% !important;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .detail-right-pages {
+        display: none;
+      }
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 0;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .detail-gallery-box {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f1f3f6;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .detail-gallery-box {
+        height: 250px;
+      }
+    }
+
+    .detail-gallery-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gallery-controls {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .gallery-btn {
+      pointer-events: auto;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(252, 251, 248, 0.94);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .gallery-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .gallery-counter {
+      pointer-events: none;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(252, 251, 248, 0.94);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .detail-paragraph {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink-light);
+      margin-bottom: 10px;
+    }
+  </style>
 </head>
-<body class="antialiased min-h-screen relative selection:bg-pink-200 selection:text-pink-900">
 
-    <main class="container mx-auto px-4 md:px-8 py-10 max-w-4xl relative z-10">
-        <!-- Header Actions -->
-        <div class="mb-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-6">
-            <a href="{{ url_for('public.index') }}" class="text-slate-500 hover:text-slate-800 font-semibold flex items-center gap-2 transition-colors">
-                <svg class="w-6 h-6 flex-shrink-0 object-contain" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                Kembali ke Portofolio
-            </a>
-            <div class="flex gap-3">
-                {% if project.github_url %}
-                <a href="{{ project.github_url }}" target="_blank" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-white border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 transition-all shadow-sm">
-                    <svg class="w-6 h-6 flex-shrink-0 object-contain" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-                    Repo
-                </a>
-                {% endif %}
-                {% if project.demo_url %}
-                <a href="{{ project.demo_url }}" target="_blank" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-accent text-white hover:bg-pink-600 transition-all shadow-md shadow-pink-500/20">
-                    <svg class="w-6 h-6 flex-shrink-0 object-contain" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
-                    Live Demo
-                </a>
-                {% endif %}
-            </div>
-        </div>
+<body>
+  <div class="scene-bg" aria-hidden="true"></div>
 
-        <!-- Main Content -->
-        <div class="bg-white rounded-2xl p-6 md:p-10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] border border-slate-100">
-            
-            <div class="mb-10 text-center">
-                <div class="flex items-center justify-center gap-3 mb-4">
-                    <span class="text-[10px] font-bold text-accent uppercase tracking-widest flex items-center gap-2">
-                        <svg class="icon icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                        {{ project.category }}
-                    </span>
-                    <span class="text-slate-300">•</span>
-                    <span class="text-xs font-semibold text-slate-400">{{ project.created_at.strftime('%d %B %Y') }}</span>
-                </div>
-                <h1 class="text-3xl md:text-5xl font-black text-slate-800 mb-6 leading-tight">{{ project.title }}</h1>
-                <p class="text-base md:text-lg text-slate-500 font-medium leading-relaxed max-w-2xl mx-auto">{{ project.description }}</p>
-                
-                <div class="mt-8 flex flex-wrap justify-center gap-2">
-                    {% for tag in project.tags.split(',') %}
-                        <span class="px-4 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-[11px] font-semibold text-slate-600">{{ tag.strip() }}</span>
-                    {% endfor %}
-                </div>
-            </div>
+  <main class="detail-stage">
+    <div class="detail-book" id="detailBook">
+      <div class="detail-left-pages" id="detailLeftPages">
+        <div class="page-sheet page-left" id="detailLeft"></div>
+      </div>
+      <div class="detail-right-pages" id="detailRightPages">
+        <div class="page-sheet page-right" id="detailRight"></div>
+      </div>
+      <div class="page-flip-sheet detail-flip-sheet" id="detailFlipSheet" aria-hidden="true">
+        <div class="flip-face flip-front"><div class="flip-shade"></div></div>
+        <div class="flip-face flip-back"><div class="flip-shade"></div></div>
+      </div>
+    </div>
+  </main>
 
-            <!-- Image Gallery (Swiper) -->
-            <div class="mb-12">
-                <div class="swiper project-gallery-swiper w-full h-[250px] sm:h-[400px] md:h-[500px] rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-slate-50">
-                    <div class="swiper-wrapper">
-                        <!-- Main Thumbnail -->
-                        {% if project.image_url %}
-                        <div class="swiper-slide bg-slate-100">
-                            <img src="{{ project.image_url }}" alt="Thumbnail Utama" class="w-full h-full object-cover md:object-contain">
-                        </div>
-                        {% endif %}
-                        
-                        <!-- Gallery Images -->
-                        {% for img in project.images %}
-                        <div class="swiper-slide bg-slate-100">
-                            <img src="{{ img.image_url }}" alt="Screenshot Proyek" class="w-full h-full object-cover md:object-contain">
-                        </div>
-                        {% endfor %}
-                        
-                        {% if not project.image_url and not project.images %}
-                        <div class="swiper-slide flex items-center justify-center bg-slate-50 h-full w-full">
-                            <div class="text-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto text-slate-300 mb-3 w-6 h-6 flex-shrink-0 object-contain" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                                <span class="font-medium text-slate-400 text-sm italic">Belum ada gambar</span>
-                            </div>
-                        </div>
-                        {% endif %}
-                    </div>
-                    <!-- Add Pagination -->
-                    <div class="swiper-pagination"></div>
-                    <!-- Add Navigation -->
-                    <div class="swiper-button-prev shadow-md border border-slate-200"></div>
-                    <div class="swiper-button-next shadow-md border border-slate-200"></div>
-                </div>
-            </div>
+  <script>
+    window.DETAIL_DATA = {
+      backUrl: {{ (url_for('public.index') ~ '#proyek') | tojson }},
+      title: {{ project.title | tojson }},
+      category: {{ project.category | tojson }},
+      date: {{ (project.created_at.strftime('%d %B %Y') if project.created_at else '') | tojson }},
+      description: {{ (project.description or '') | tojson }},
+      tags: {{ (project.tags or '') | tojson }},
+      demoUrl: {{ (project.demo_url or '') | tojson }},
+      githubUrl: {{ (project.github_url or '') | tojson }},
+      imageUrl: {{ (project.image_url or '') | tojson }},
+      images: [
+        {% for img in project.images %}
+        {{ img.image_url | tojson }}{{ "," if not loop.last }}
+        {% endfor %}
+      ],
+      content: {{ (project.content or '') | tojson }}
+    };
+  </script>
 
-            <!-- Detailed Content -->
-            <div class="prose prose-slate prose-lg md:prose-xl prose-headings:font-playfair prose-headings:font-bold prose-a:text-accent max-w-3xl mx-auto">
-                <hr class="mb-10 border-slate-100" />
-                
-                <div class="whitespace-pre-wrap leading-loose text-[15px] text-slate-600">{% if project.content %}{{ project.content }}{% else %}<p class="italic text-center text-slate-400">Belum ada detail lebih lanjut yang ditulis untuk proyek ini.</p>{% endif %}</div>
-            </div>
-            
-        </div>
-    </main>
+  <script>
+    (function () {
+      'use strict';
 
-    <!-- Swiper JS -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            var swiper = new Swiper(".project-gallery-swiper", {
-                loop: false,
-                navigation: {
-                    nextEl: ".swiper-button-next",
-                    prevEl: ".swiper-button-prev",
-                },
-                pagination: {
-                    el: ".swiper-pagination",
-                    clickable: true,
-                },
+      var D = window.DETAIL_DATA || {};
+      var hasGsap = typeof window.gsap !== 'undefined';
+      var detailBook = document.getElementById('detailBook');
+      var leftBox = document.getElementById('detailLeftPages');
+      var rightBox = document.getElementById('detailRightPages');
+      var leftEl = document.getElementById('detailLeft');
+      var rightEl = document.getElementById('detailRight');
+      var flipSheet = document.getElementById('detailFlipSheet');
+
+      var pages = [];
+      var currentPage = 0;
+      var galleryIdx = 0;
+      var isAnimating = false;
+
+      var allImages = [];
+      if (D.imageUrl) allImages.push(D.imageUrl);
+      (D.images || []).forEach(function (u) { if (u && allImages.indexOf(u) === -1) allImages.push(u); });
+
+      function isMobile() { return window.innerWidth < 768; }
+
+      function esc(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      var icons = {
+        back: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+        next: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
+        folder: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+        external: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+        github: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>'
+      };
+
+      function buildSummaryBlocks() {
+        var topHtml =
+          '<a href="' + D.backUrl + '" class="back-link">' + icons.back + ' Kembali ke Buku</a>' +
+          '<div class="page-heading" style="margin-top:4px;">' + icons.folder + ' ' + esc(D.category) + (D.date ? ' · ' + esc(D.date) : '') + '</div>' +
+          '<h1 class="page-title" style="font-size:clamp(22px,2.8vw,30px);margin-bottom:10px;">' + esc(D.title) + '</h1>' +
+          '<p class="detail-paragraph">' + esc(D.description) + '</p>';
+
+        var tagsHtml = '';
+        if (D.tags) {
+          var tagsArr = D.tags.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+          if (tagsArr.length) {
+            tagsHtml += '<div style="margin-top:14px;"><div class="meta-label" style="margin-bottom:6px;">Teknologi</div><div>';
+            tagsArr.forEach(function (t) { tagsHtml += '<span class="skill-tag">' + esc(t) + '</span>'; });
+            tagsHtml += '</div></div>';
+          }
+        }
+
+        var actionsHtml = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">';
+        if (D.demoUrl) actionsHtml += '<a href="' + D.demoUrl + '" target="_blank" rel="noopener noreferrer" class="btn-primary">' + icons.external + ' Live Demo</a>';
+        if (D.githubUrl) actionsHtml += '<a href="' + D.githubUrl + '" target="_blank" rel="noopener noreferrer" class="btn-outline">' + icons.github + ' Repo GitHub</a>';
+        actionsHtml += '</div>';
+
+        return [topHtml, tagsHtml, actionsHtml].filter(Boolean);
+      }
+
+      function buildGalleryBlock() {
+        var html = '<div class="detail-gallery-box" data-gallery="1">';
+        if (allImages.length) {
+          html += '<img src="' + allImages[galleryIdx] + '" alt="' + esc(D.title) + '">';
+          if (allImages.length > 1) {
+            html += '<div class="gallery-controls">' +
+              '<button type="button" class="gallery-btn" data-gnav="prev" aria-label="Gambar sebelumnya">' + icons.back + '</button>' +
+              '<span class="gallery-counter">' + (galleryIdx + 1) + ' / ' + allImages.length + '</span>' +
+              '<button type="button" class="gallery-btn" data-gnav="next" aria-label="Gambar berikutnya">' + icons.next + '</button>' +
+              '</div>';
+          }
+        } else {
+          html += '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink-lighter);font-size:13px;">Belum ada gambar proyek</div>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function buildContentParagraphBlocks() {
+        var raw = (D.content || '').trim();
+        if (!raw) {
+          return ['<p class="detail-paragraph" style="font-style:italic;color:var(--ink-lighter);">Belum ada catatan detail untuk proyek ini.</p>'];
+        }
+        var blocks = [];
+        raw.split(/\r?\n+/).forEach(function (para) {
+          var clean = para.trim();
+          if (!clean) return;
+          if (clean.length > 360) {
+            clean.split(/(?<=[.!?])\s+/).forEach(function (s) {
+              if (s.trim()) blocks.push('<p class="detail-paragraph">' + esc(s.trim()) + '</p>');
             });
+          } else {
+            blocks.push('<p class="detail-paragraph">' + esc(clean) + '</p>');
+          }
         });
-    </script>
+        return blocks;
+      }
+
+      function buildPages() {
+        var cs = getComputedStyle(leftEl);
+        var padX = (parseFloat(cs.paddingLeft) || 18) + (parseFloat(cs.paddingRight) || 18);
+        var padY = (parseFloat(cs.paddingTop) || 18) + (parseFloat(cs.paddingBottom) || 14);
+        var w = leftBox.clientWidth || 360;
+        var h = detailBook.clientHeight || 540;
+        var footerReserve = isMobile() ? 66 : 42;
+        var maxH = Math.max(160, h - padY - footerReserve - 4);
+
+        var measureBox = document.createElement('div');
+        measureBox.className = 'page-measure-box page-body-area';
+        measureBox.style.width = Math.max(200, w - padX - 2) + 'px';
+        document.body.appendChild(measureBox);
+
+        pages = [];
+
+        function paginateGroup(heading, contHeading, blocks) {
+          var cur = heading;
+          var count = 0;
+          blocks.forEach(function (blk) {
+            var cand = cur + blk;
+            measureBox.innerHTML = cand;
+            if (count > 0 && measureBox.scrollHeight > maxH) {
+              pages.push(cur);
+              cur = contHeading + blk;
+              count = 1;
+            } else {
+              cur = cand;
+              count += 1;
+            }
+          });
+          if (count > 0) pages.push(cur);
+        }
+
+        paginateGroup('', '<div class="page-heading">Ringkasan (Lanjutan)</div>', buildSummaryBlocks());
+        var studyBlocks = [buildGalleryBlock(), '<h2 class="page-title" style="font-size:18px;margin-bottom:8px;">Studi Kasus & Implementasi</h2>']
+          .concat(buildContentParagraphBlocks());
+        paginateGroup('<div class="page-heading">Galeri & Pembahasan</div>', '<div class="page-heading">Pembahasan (Lanjutan)</div>', studyBlocks);
+
+        measureBox.remove();
+      }
+
+      function buildPageHtml(idx, mobileMode) {
+        var total = pages.length;
+        var body = pages[idx];
+        if (!body) {
+          return '<div class="page-body-area" style="display:flex;align-items:center;justify-content:center;">' +
+            '<a href="' + D.backUrl + '" class="btn-outline">' + icons.back + ' Kembali ke Buku</a></div>' +
+            '<div class="page-footer"><span class="page-number">' + total + ' / ' + total + '</span></div>';
+        }
+        if (!mobileMode) {
+          return '<div class="page-body-area">' + body + '</div>' +
+            '<div class="page-footer"><span class="page-number">' + (idx + 1) + ' / ' + total + '</span></div>';
+        }
+        var prevBtn = idx > 0
+          ? '<button type="button" class="page-flip-btn back" data-action="prev">' + icons.back + ' Sebelumnya</button>'
+          : '<a href="' + D.backUrl + '" class="page-flip-btn back" style="text-decoration:none;">' + icons.back + ' Buku</a>';
+        var nextBtn = idx < total - 1
+          ? '<button type="button" class="page-flip-btn" data-action="next">Selanjutnya ' + icons.next + '</button>'
+          : '<a href="' + D.backUrl + '" class="page-flip-btn" style="text-decoration:none;">Selesai</a>';
+        return '<div class="page-body-area">' + body + '</div>' +
+          '<div class="page-footer">' + prevBtn + '<span class="page-number">' + (idx + 1) + ' / ' + total + '</span>' + nextBtn + '</div>';
+      }
+
+      function bindInteractions(container) {
+        var prevBtn = container.querySelector('[data-action="prev"]');
+        var nextBtn = container.querySelector('[data-action="next"]');
+        if (prevBtn) prevBtn.addEventListener('click', function (e) { e.stopPropagation(); goPrev(); });
+        if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); goNext(); });
+
+        container.querySelectorAll('[data-gnav]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!allImages.length) return;
+            galleryIdx = btn.dataset.gnav === 'next'
+              ? (galleryIdx + 1) % allImages.length
+              : (galleryIdx - 1 + allImages.length) % allImages.length;
+            var gBox = container.querySelector('[data-gallery="1"]');
+            if (gBox) {
+              var img = gBox.querySelector('img');
+              var cnt = gBox.querySelector('.gallery-counter');
+              if (img) img.src = allImages[galleryIdx];
+              if (cnt) cnt.textContent = (galleryIdx + 1) + ' / ' + allImages.length;
+            }
+          });
+        });
+      }
+
+      function render() {
+        if (!pages.length) buildPages();
+        var total = pages.length;
+        if (isMobile()) {
+          currentPage = Math.max(0, Math.min(currentPage, total - 1));
+          leftEl.innerHTML = buildPageHtml(currentPage, true);
+          rightEl.innerHTML = '';
+          bindInteractions(leftEl);
+        } else {
+          currentPage = Math.floor(Math.max(0, Math.min(currentPage, total - 1)) / 2) * 2;
+          leftEl.innerHTML = buildPageHtml(currentPage, false);
+          rightEl.innerHTML = buildPageHtml(currentPage + 1, false);
+          bindInteractions(leftEl);
+          bindInteractions(rightEl);
+        }
+      }
+
+      function flipTo(target) {
+        if (isAnimating) return;
+        var total = pages.length;
+        var clamped = Math.max(0, Math.min(target, total - 1));
+        if (!isMobile()) clamped = Math.floor(clamped / 2) * 2;
+        if (clamped === currentPage) return;
+
+        if (!hasGsap) {
+          currentPage = clamped;
+          render();
+          return;
+        }
+
+        isAnimating = true;
+        var dir = clamped > currentPage ? 'next' : 'prev';
+        var flipFront = flipSheet.querySelector('.flip-front');
+        var flipBack = flipSheet.querySelector('.flip-back');
+        flipSheet.style.display = 'block';
+
+        if (!isMobile()) {
+          if (dir === 'next') {
+            flipFront.innerHTML = '<div class="page-sheet page-right">' + rightEl.innerHTML + '</div><div class="flip-shade"></div>';
+            flipBack.innerHTML = '<div class="page-sheet page-left">' + buildPageHtml(clamped, false) + '</div><div class="flip-shade"></div>';
+            rightEl.innerHTML = buildPageHtml(clamped + 1, false);
+            gsap.fromTo(flipSheet, { rotateY: 0 }, {
+              rotateY: -180, duration: 0.55, ease: 'power2.inOut',
+              onComplete: function () {
+                currentPage = clamped;
+                render();
+                flipSheet.style.display = 'none';
+                gsap.set(flipSheet, { rotateY: 0 });
+                isAnimating = false;
+              }
+            });
+          } else {
+            flipBack.innerHTML = '<div class="page-sheet page-left">' + leftEl.innerHTML + '</div><div class="flip-shade"></div>';
+            flipFront.innerHTML = '<div class="page-sheet page-right">' + buildPageHtml(clamped + 1, false) + '</div><div class="flip-shade"></div>';
+            leftEl.innerHTML = buildPageHtml(clamped, false);
+            gsap.fromTo(flipSheet, { rotateY: -180 }, {
+              rotateY: 0, duration: 0.55, ease: 'power2.inOut',
+              onComplete: function () {
+                currentPage = clamped;
+                render();
+                flipSheet.style.display = 'none';
+                gsap.set(flipSheet, { rotateY: 0 });
+                isAnimating = false;
+              }
+            });
+          }
+        } else {
+          currentPage = clamped;
+          render();
+          flipSheet.style.display = 'none';
+          isAnimating = false;
+        }
+      }
+
+      function goNext() {
+        var step = isMobile() ? 1 : 2;
+        if (currentPage + step < pages.length) flipTo(currentPage + step);
+      }
+
+      function goPrev() {
+        var step = isMobile() ? 1 : 2;
+        if (currentPage - step >= 0) flipTo(currentPage - step);
+      }
+
+      leftBox.addEventListener('click', function (e) {
+        if (e.target.closest('button, a')) return;
+        if (isMobile()) {
+          var r = leftBox.getBoundingClientRect();
+          if (e.clientX - r.left < r.width * 0.35) goPrev();
+          else if (e.clientX - r.left > r.width * 0.65) goNext();
+          return;
+        }
+        goPrev();
+      });
+
+      rightBox.addEventListener('click', function (e) {
+        if (e.target.closest('button, a') || isMobile()) return;
+        goNext();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
+        else if (e.code === 'Space' || e.key === ' ') {
+          var tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'A' && tag !== 'BUTTON') {
+            e.preventDefault();
+            if (e.shiftKey) goPrev(); else goNext();
+          }
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        buildPages();
+        render();
+      });
+
+      buildPages();
+      render();
+    })();
+  </script>
 </body>
+
 </html>

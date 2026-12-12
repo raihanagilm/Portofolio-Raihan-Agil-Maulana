@@ -1,6 +1,6 @@
 # pyrefly: ignore [missing-import]
 from flask import Blueprint, render_template, request, redirect, url_for
-from Backend.database import db, Profile, Project, Skill, Experience, Education, VisitorLog
+from Backend.database import db, Profile, Project, Skill, Experience, Education, Documentation, VisitorLog
 
 public_bp = Blueprint('public', __name__)
 
@@ -31,6 +31,7 @@ def index():
     experiences = Experience.query.filter_by(is_visible=True).order_by(Experience.order_index.asc(), Experience.id.desc()).all()
     educations = Education.query.filter_by(is_visible=True, type='education').all()
     certificates = Education.query.filter_by(is_visible=True, type='certificate').all()
+    documentations = Documentation.query.filter_by(is_visible=True).order_by(Documentation.created_at.desc()).all()
 
     return render_template(
         'public.html',
@@ -39,7 +40,8 @@ def index():
         skills=skills,
         experiences=experiences,
         educations=educations,
-        certificates=certificates
+        certificates=certificates,
+        documentations=documentations
     )
 
 @public_bp.route('/project/<int:project_id>')

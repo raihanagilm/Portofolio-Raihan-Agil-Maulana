@@ -3,85 +3,98 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ profile.full_name }} — Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{ profile.full_name }} | Portfolio</title>
   <meta name="description" content="{{ profile.bio[:160] if profile.bio else profile.title }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/css/publik.css">
-  <!-- GSAP for premium animations -->
+  <link rel="stylesheet" href="/css/publik.css?v=17">
+  <link rel="stylesheet" href="/css/desk-ambient.css?v=6">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
 </head>
 
 <body>
-  <!-- Cinematic background -->
-  <div class="scene-bg"></div>
-  <div class="floor-grid"></div>
+  <div class="desk-ambient" aria-hidden="true">
+    <!-- Bayangan bingkai jendela -->
+    <div class="window-frame-shadow"></div>
 
-  <!-- Particle canvas -->
-  <canvas id="particleCanvas"
-    style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+    <!-- Bayangan ranting & daun pohon rimbun (kanan atas) -->
+    <svg class="tree-shadow-sway" viewBox="0 0 640 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#1e293b">
+        <!-- Ranting utama & cabang -->
+        <path d="M660 -15 C565 48, 470 112, 345 190 C268 238, 200 278, 128 318" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M510 86 C432 84, 355 104, 265 130" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M405 152 C438 220, 446 286, 424 374" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M556 54 C584 124, 598 190, 574 275" stroke="#1e293b" stroke-width="4.8" stroke-linecap="round"/>
+        <path d="M312 210 C286 270, 262 325, 224 388" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M462 118 C484 74, 505 40, 526 6" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
 
-  <!-- Custom cursor -->
-  <div id="cursor-dot"></div>
-  <div id="cursor-ring"></div>
+        <!-- Gerombolan daun alami pada bayangan ranting (~26 helai) -->
+        <path d="M482 48 C462 16, 424 12, 402 32 C432 48, 460 54, 482 48Z"/>
+        <path d="M524 22 C542 -6, 576 -4, 594 16 C564 30, 540 32, 524 22Z"/>
+        <path d="M446 92 C414 54, 368 50, 342 74 C378 92, 416 98, 446 92Z"/>
+        <path d="M388 106 C348 76, 298 82, 276 108 C316 122, 358 120, 388 106Z"/>
+        <path d="M326 120 C282 98, 236 112, 218 142 C258 148, 298 138, 326 120Z"/>
+        <path d="M268 138 C228 128, 188 148, 178 176 C214 176, 246 162, 268 138Z"/>
+        <path d="M472 130 C442 152, 424 186, 434 218 C460 194, 474 162, 472 130Z"/>
+        <path d="M420 184 C462 192, 496 220, 498 252 C464 242, 438 214, 420 184Z"/>
+        <path d="M432 246 C392 264, 370 302, 382 338 C412 316, 428 282, 432 246Z"/>
+        <path d="M434 298 C472 320, 490 360, 476 396 C448 370, 434 334, 434 298Z"/>
+        <path d="M422 356 C384 374, 366 410, 378 444 C406 422, 420 390, 422 356Z"/>
+        <path d="M332 196 C290 180, 244 196, 226 226 C264 230, 304 218, 332 196Z"/>
+        <path d="M294 236 C318 274, 312 318, 286 342 C274 308, 278 270, 294 236Z"/>
+        <path d="M262 292 C222 290, 188 312, 180 344 C216 340, 244 318, 262 292Z"/>
+        <path d="M242 346 C260 384, 248 424, 222 444 C216 410, 224 376, 242 346Z"/>
+        <path d="M198 272 C154 264, 114 284, 102 316 C140 314, 174 296, 198 272Z"/>
+        <path d="M148 310 C110 314, 78 340, 74 372 C110 364, 134 338, 148 310Z"/>
+        <path d="M566 106 C604 128, 624 168, 610 206 C582 178, 566 142, 566 106Z"/>
+        <path d="M578 168 C538 186, 518 222, 530 258 C558 234,576 202, 578 168Z"/>
+        <path d="M582 228 C614 252, 626 292, 608 326 C584 298, 576 262, 582 228Z"/>
+        <path d="M532 62 C500 44, 464 52, 446 76 C478 86, 510 80, 532 62Z"/>
+        <path d="M364 168 C332 142, 290 144, 268 168 C302 184, 338 182, 364 168Z"/>
+        <path d="M388 224 C346 218, 310 238, 298 268 C334 268, 366 248, 388 224Z"/>
+        <path d="M498 156 C526 176, 540 212, 526 244 C502 220, 494 188, 498 156Z"/>
+        <path d="M454 36 C446 6, 464 -20, 492 -28 C494 2, 476 24, 454 36Z"/>
+        <path d="M598 44 C622 68, 632 104, 616 136 C594 108, 590 74, 598 44Z"/>
+      </g>
+    </svg>
+  </div>
 
-  <!-- Page turn sound -->
-  <audio id="pageSfx" preload="auto">
-    <source src="https://assets.mixkit.co/sfx/preview/mixkit-paper-slide-1530.mp3" type="audio/mpeg">
-  </audio>
+  <!-- UNIFIED 3D BOOK STAGE -->
+  <main class="stage" id="stage">
+    <div class="book-assembly" id="bookAssembly">
+      <div class="book-shadow" id="bookShadow" aria-hidden="true"></div>
 
-
-  <!-- HEADER -->
-  <header class="header">
-    <div class="brand">
-      <div class="brand-avatar">
-        {% if profile.avatar_url %}
-        <img src="{{ profile.avatar_url }}" alt="{{ profile.full_name }}"
-          style="width:100%;height:100%;object-fit:cover;">
-        {% else %}
-        {{ profile.full_name[0] if profile.full_name else 'P' }}
-        {% endif %}
+      <!-- Left page spread -->
+      <div class="book-left-pages" id="bookLeftPages">
+        <div class="page-sheet page-left" id="pageLeft"></div>
       </div>
-      <div>
-        <div class="brand-name">{{ profile.full_name }}</div>
-        <div class="brand-title">{{ profile.title }}</div>
+
+      <!-- Right page spread (base pages under the cover) -->
+      <div class="book-right-pages" id="bookRightPages">
+        <div class="page-sheet page-right" id="pageRight"></div>
+        <div class="book-pages-edge" aria-hidden="true"></div>
       </div>
-    </div>
-    <button id="audioToggle" aria-label="Toggle sound">
-      <svg class="icon icon-sm" viewBox="0 0 24 24">
-        <path d="M11 5L6 9H2v6h4l5 4V5z" />
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-      </svg>
-      Sound
-    </button>
-  </header>
 
-  <!-- SHELF -->
-  <div class="shelf" id="shelf"></div>
+      <!-- 3D Page Flip Sheet -->
+      <div class="page-flip-sheet" id="pageFlipSheet" aria-hidden="true">
+        <div class="flip-face flip-front"><div class="flip-shade"></div></div>
+        <div class="flip-face flip-back"><div class="flip-shade"></div></div>
+      </div>
 
-  <!-- SINGLE BOOK -->
-  <div class="stage" id="stage">
-    <div class="book-scene" id="bookScene">
-      <div class="book-3d" id="book3d">
-        <div class="bf front">
-          <!-- Click zones: left = prev chapter, right = next chapter / open book -->
-          <div class="cover-click-zones">
-            <div class="cover-zone-left" id="coverZoneLeft"><span class="cover-zone-arrow">‹</span></div>
-            <div class="cover-zone-right" id="coverZoneRight"><span class="cover-zone-arrow">›</span></div>
-          </div>
-          <div class="cover-badge">
-            <svg class="icon icon-sm" viewBox="0 0 24 24">
-              <path
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            PORTFOLIO
-          </div>
-          <div class="cover-art">
+      <!-- 3D Book Spine -->
+      <div class="book-spine" aria-hidden="true">
+        <div class="spine-text">{{ profile.full_name }}</div>
+      </div>
+
+      <!-- 3D Hinged Cover Leaf -->
+      <div class="book-cover-leaf" id="bookCoverLeaf" role="button" tabindex="0" aria-label="Buka buku portofolio">
+        <div class="cover-face cover-front">
+          <div class="cover-label">PORTFOLIO</div>
+          <div class="cover-art" aria-hidden="true">
             <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
               <circle cx="50" cy="50" r="35" opacity="0.6" />
               <circle cx="50" cy="50" r="22" opacity="0.8" />
@@ -89,101 +102,132 @@
               <path d="M50 15v70M15 50h70" opacity="0.4" />
             </svg>
           </div>
-          <div>
+          <div class="cover-meta">
             <div class="cover-title">{{ profile.full_name }}</div>
             <div class="cover-subtitle">{{ profile.title }}</div>
             <div class="cover-line"></div>
           </div>
         </div>
-        <div class="bf spine">
-          <div class="spine-text">{{ profile.full_name }}</div>
-        </div>
-        <div class="bf pages-side"></div>
-        <div class="bf back">
-          <div class="back-logo">{{ profile.full_name[0] if profile.full_name else 'P' }}</div>
-        </div>
-        <div class="bf edge-top"></div>
-        <div class="bf edge-bottom"></div>
-      </div>
-      <div class="book-shadow"></div>
-    </div>
-  </div>
-
-  <!-- OPEN BOOK VIEW -->
-  <div class="open-book-view" id="openBookView">
-    <div class="open-book" id="openBook">
-      <div class="bookmark" id="bookmark"></div>
-      <div class="open-book-pages" id="openBookPages">
-        <div class="pages-wrapper">
-          <div class="page-left" id="pageLeft"></div>
-          <div class="page-right" id="pageRight" style="display:none;"></div>
+        <div class="cover-face cover-inside" aria-hidden="true">
+          <div class="inside-monogram">{{ profile.full_name[0] if profile.full_name else 'P' }}</div>
         </div>
       </div>
+
+      <!-- Dedicated Close Book Button (visible when open) -->
+      <button type="button" class="close-book-btn" id="closeBookBtn" aria-label="Tutup buku">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
     </div>
+  </main>
+
+  <!-- Visual hembusan angin (sapuan udara + garis arus angin halus) -->
+  <div id="windGustLayer" class="wind-gust-layer" aria-hidden="true">
+    <div class="wind-sweep"></div>
+    <svg class="wind-streaks" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path class="wind-streak" d="M1520 110 C1180 140, 880 80, 520 210 C280 295, 90 275, -120 340"/>
+      <path class="wind-streak" d="M1500 240 C1210 295, 920 220, 610 340 C340 445, 130 420, -140 490"/>
+      <path class="wind-streak" d="M1540 380 C1240 410, 940 365, 640 480 C380 580, 160 555, -120 630"/>
+      <path class="wind-streak" d="M1480 175 C1150 225, 850 185, 490 290 C240 365, 60 350, -130 415"/>
+      <path class="wind-streak" d="M1530 510 C1230 555, 910 500, 590 615 C330 705, 120 685, -140 755"/>
+      <path class="wind-streak" d="M1490 65 C1190 95, 900 55, 570 155 C320 230, 120 215, -110 275"/>
+    </svg>
   </div>
 
-  <!-- RIGHT FLOATING NAVBAR -->
-  <nav class="chapter-nav" id="chapterNav">
-    <div class="chapter-nav-item active" data-section="profil">
-      <div class="chapter-icon">
+  <!-- Container 7 daun yang tertiup angin di atas meja -->
+  <div id="drifting-leaves" aria-hidden="true"></div>
+
+  <!-- Area klik bayangan pohon (kanan atas) + indikator sentuhan hover -->
+  <button type="button" id="treeWindTrigger" class="tree-wind-trigger" aria-label="Tiup angin pada bayangan pohon"></button>
+  <div id="treeHint" class="tree-hint" aria-hidden="true">
+    <div class="tree-hint-ripple"></div>
+  </div>
+
+  <!-- CHAPTER NAVIGATION (Right rail on desktop, bottom bar on mobile) -->
+  <nav class="chapter-nav" id="chapterNav" aria-label="Navigasi bab">
+    <button type="button" class="chapter-nav-item active" data-section="profil">
+      <span class="chapter-icon">
         <svg class="icon" viewBox="0 0 24 24">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
         </svg>
-      </div>
-      <div class="chapter-name">Profil</div>
-    </div>
-    <div class="chapter-nav-item" data-section="keahlian">
-      <div class="chapter-icon">
+      </span>
+      <span class="chapter-name">Profil</span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-section="keahlian">
+      <span class="chapter-icon">
         <svg class="icon" viewBox="0 0 24 24">
           <polyline points="16 18 22 12 16 6" />
           <polyline points="8 6 2 12 8 18" />
         </svg>
-      </div>
-      <div class="chapter-name">Keahlian</div>
-    </div>
-    <div class="chapter-nav-item" data-section="pengalaman">
-      <div class="chapter-icon">
+      </span>
+      <span class="chapter-name">Keahlian</span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-section="pengalaman">
+      <span class="chapter-icon">
         <svg class="icon" viewBox="0 0 24 24">
           <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
           <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
         </svg>
-      </div>
-      <div class="chapter-name">Pengalaman</div>
-    </div>
-    <div class="chapter-nav-item" data-section="proyek">
-      <div class="chapter-icon">
+      </span>
+      <span class="chapter-name">Pengalaman</span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-section="proyek">
+      <span class="chapter-icon">
         <svg class="icon" viewBox="0 0 24 24">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>
-      </div>
-      <div class="chapter-name">Proyek</div>
-    </div>
-    <div class="chapter-nav-item" data-section="kontak">
-      <div class="chapter-icon">
+      </span>
+      <span class="chapter-name">Proyek</span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-section="dokumentasi">
+      <span class="chapter-icon">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+      </span>
+      <span class="chapter-name">Dokumentasi</span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-section="kontak">
+      <span class="chapter-icon">
         <svg class="icon" viewBox="0 0 24 24">
           <rect width="20" height="16" x="2" y="4" rx="2" />
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
         </svg>
-      </div>
-      <div class="chapter-name">Kontak</div>
-    </div>
+      </span>
+      <span class="chapter-name">Kontak</span>
+    </button>
   </nav>
 
-  <!-- CLOSE BTN (Removed) -->
+  <!-- STATUS BAR -->
+  <div class="status-bar" aria-live="polite">
+    <span id="statusText">Klik buku atau tekan Spasi untuk membuka</span>
+  </div>
 
-  <!-- STATUS & HINTS -->
-  <div class="status-bar">
-    <div class="header-hint" id="headerHint" style="margin-right: 15px;">
-      <svg class="icon icon-sm" viewBox="0 0 24 24">
-        <path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+  <!-- DOCUMENTATION LIGHTBOX -->
+  <div class="doc-lightbox" id="docLightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Tutup pratinjau">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M18 6L6 18M6 6l12 12" />
       </svg>
-      Click the book to open
+    </button>
+    <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Foto sebelumnya">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="Pratinjau Dokumentasi">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+      <span class="lightbox-counter" id="lightboxCounter"></span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span class="status-dot" id="statusDot"></span>
-      <span id="statusText">Closed</span>
-    </div>
+    <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Foto berikutnya">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M9 18l6-6-6-6" />
+      </svg>
+    </button>
   </div>
 
   <!-- PORTFOLIO DATA for publik.js -->
@@ -265,11 +309,32 @@
       detail_url: {{ url_for('public.project_detail', project_id = proj.id) | tojson }}
     } {{ "," if not loop.last }}
     {% endfor %}
+      ],
+    documentations: [
+      {% for doc in documentations or [] %}
+    {
+      id: {{ doc.id | tojson }},
+      keterangan: {{ doc.keterangan | tojson }},
+      foto_utama_url: {{ doc.foto_utama_url | tojson }},
+      orientasi_utama: {{ (doc.orientasi_utama or 'landscape') | tojson }},
+      photos: [
+        {% for ph in doc.photos %}
+      {
+        foto_url: {{ ph.foto_url | tojson }},
+        keterangan: {{ (ph.keterangan or '') | tojson }},
+        orientasi: {{ (ph.orientasi or 'landscape') | tojson }}
+      } {{ "," if not loop.last }}
+      {% endfor %}
+      ]
+    } {{ "," if not loop.last }}
+    {% endfor %}
       ]
     };
   </script>
 
-  <script src="/js/publik.js"></script>
+  <script src="/js/wind-sound.js?v=1"></script>
+  <script src="/js/desk-leaves.js?v=7"></script>
+  <script src="/js/publik.js?v=14"></script>
 </body>
 
 </html>

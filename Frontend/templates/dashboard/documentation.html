@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block page_title %}Kelola Dokumentasi Portofolio{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- FORM TAMBAH / EDIT DOKUMENTASI -->
+    <div class="cardboard-card cardboard-texture rounded-2xl p-5 shadow-cardboard relative">
+        <div class="tape-accent"></div>
+        <h3 id="docFormTitle" class="font-bold text-earth-dark text-lg mb-4 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+            </svg>
+            Tambah Dokumentasi Baru
+        </h3>
+
+        <form id="docForm" action="{{ url_for('documentation.add') }}" method="POST" enctype="multipart/form-data"
+            class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <div>
+                    <label class="block font-bold text-earth-dark text-xs mb-1">
+                        Foto Utama (Tampil Besar di 1 Halaman Penuh)
+                    </label>
+                    <input type="file" id="fotoUtamaInput" name="foto_utama" accept="image/*" required
+                        onchange="detectImageMeta(this, 'orientasiUtamaInput', 'mainPhotoPreview')"
+                        class="w-full p-2 bg-white border-2 border-border-card rounded-lg text-xs font-bold">
+                    <input type="hidden" id="orientasiUtamaInput" name="orientasi_utama" value="landscape">
+                    <div id="mainPhotoPreview" class="mt-2 hidden">
+                        <img src="" alt="Preview Foto Utama"
+                            class="max-h-40 rounded-lg border border-border-card object-contain bg-kraft/20 p-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-earth-dark text-xs mb-1">Keterangan Foto Utama</label>
+                    <textarea name="keterangan" rows="4" class="w-full p-3 input-cardboard rounded-lg text-sm" required
+                        placeholder="Tuliskan keterangan kegiatan, momen, atau dokumentasi ini..."></textarea>
+                </div>
+            </div>
+
+            <!-- EXISTING SUPPORTING PHOTOS (EDIT MODE) -->
+            <div id="existingPhotosContainer"></div>
+
+            <!-- NEW SUPPORTING PHOTOS -->
+            <div class="p-4 border-2 border-dashed border-border-light rounded-xl bg-card-bg space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-earth-dark text-xs">Foto Pendukung (Opsional, 1 atau Banyak)</p>
+                        <p class="text-[11px] text-text-muted">Setiap foto mendukung orientasi bebas (vertikal atau
+                            horizontal) dan keterangan masing-masing.</p>
+                    </div>
+                    <button type="button" onclick="addSupportRow()"
+                        class="btn-secondary px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        + Tambah Foto Pendukung
+                    </button>
+                </div>
+                <div id="supportingRows" class="space-y-3"></div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <button type="submit" id="docSubmitBtn"
+                    class="btn-primary flex-1 py-3 rounded-xl font-bold text-sm cursor-pointer flex items-center justify-center gap-2 transition-colors">
+                    <span>Simpan Dokumentasi</span>
+                </button>
+                <button type="button" id="docCancelEditBtn" onclick="cancelDocEdit()"
+                    class="btn-secondary hidden py-3 px-6 rounded-xl font-bold text-sm cursor-pointer transition-colors">
+                    Batal
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- DAFTAR DOKUMENTASI TERSIMPAN -->
+    <div class="space-y-4">
+        <h3 class="font-bold text-earth-dark text-lg flex items-center gap-2">
+            Daftar Dokumentasi Tersimpan
+            <span
+                class="inline-flex items-center justify-center bg-accent text-white rounded-full w-6 h-6 text-xs font-extrabold ml-1">{{
+                documentations|length }}</span>
+        </h3>
+
+        {% if documentations %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for doc in documentations %}
+            <div
+                class="cardboard-card cardboard-texture rounded-2xl p-4 shadow-sm flex flex-col justify-between {% if not doc.is_visible %}opacity-60 border-dashed{% endif %}">
+                <div>
+                    <div
+                        class="w-full h-44 bg-kraft/25 rounded-xl border-2 border-border-card mb-3 flex items-center justify-center overflow-hidden p-1">
+                        <img src="{{ doc.foto_utama_url }}" alt="Foto Utama Dokumentasi"
+                            class="max-w-full max-h-full object-contain rounded">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 mb-2 text-[11px] font-bold text-text-muted">
+                        <span>{{ doc.orientasi_utama|capitalize }}</span>
+                        <span>{{ doc.photos|length }} Foto Pendukung</span>
+                    </div>
+
+                    <p class="text-xs text-earth-dark leading-relaxed line-clamp-3 mb-2">{{ doc.keterangan }}</p>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-dashed border-border-light flex items-center justify-between">
+                    <span
+                        class="text-[11px] font-bold {% if doc.is_visible %}text-green-700{% else %}text-red-700{% endif %}">
+                        {% if doc.is_visible %}Tampil{% else %}Disembunyikan{% endif %}
+                    </span>
+
+                    <div class="flex gap-1.5">
+                        <form action="{{ url_for('documentation.toggle_visibility', doc_id=doc.id) }}" method="POST"
+                            class="inline m-0 p-0 flex items-center">
+                            <button type="submit"
+                                class="w-10 h-5 rounded-full relative transition-colors focus:outline-none flex items-center {% if doc.is_visible %}bg-green-500{% else %}bg-gray-400{% endif %}"
+                                title="Toggle Tampil">
+                                <div
+                                    class="w-4 h-4 bg-white rounded-full shadow-md transform transition-transform duration-300 {% if doc.is_visible %}translate-x-5{% else %}translate-x-1{% endif %}">
+                                </div>
+                            </button>
+                        </form>
+                        <button type="button" onclick="editDoc('{{ doc.id }}')"
+                            class="p-1.5 bg-blue-100 border border-blue-400 text-blue-800 rounded-lg hover:bg-blue-200 flex items-center gap-1 text-xs font-bold">
+                            Edit
+                        </button>
+                        <form action="{{ url_for('documentation.delete', doc_id=doc.id) }}" method="POST" class="inline">
+                            <button type="submit" onclick="return confirm('Hapus dokumentasi ini beserta semua fotonya?')"
+                                class="p-1.5 bg-red-100 border border-red-400 text-red-700 rounded-lg hover:bg-red-200 flex items-center gap-1 text-xs font-bold">
+                                Hapus
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- HIDDEN DATA FOR EDIT AUTOFILL -->
+                <div id="doc-data-{{ doc.id }}" class="hidden">
+                    <textarea class="data-keterangan">{{ doc.keterangan|e }}</textarea>
+                    <span class="data-orientasi">{{ doc.orientasi_utama|e }}</span>
+                    <span class="data-main-url">{{ doc.foto_utama_url|e }}</span>
+                </div>
+                <div id="doc-photos-html-{{ doc.id }}" class="hidden">
+                    {% if doc.photos %}
+                    <div class="p-3 border-2 border-dashed border-border-card rounded-xl bg-card-bg space-y-2">
+                        <p class="font-bold text-earth-dark text-xs">Foto Pendukung Tersimpan:</p>
+                        <div class="space-y-2">
+                            {% for ph in doc.photos %}
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-2 bg-white rounded-lg border border-border-light">
+                                <img src="{{ ph.foto_url }}" alt="Foto pendukung"
+                                    class="w-16 h-16 object-contain rounded bg-kraft/20 border border-border-light flex-shrink-0">
+                                <input type="hidden" name="existing_photo_ids" value="{{ ph.id }}">
+                                <input type="text" name="existing_photo_captions" value="{{ ph.keterangan|e }}"
+                                    placeholder="Keterangan foto ini..."
+                                    class="flex-1 w-full h-10 px-3 input-cardboard rounded-lg text-xs">
+                                <button type="submit" formmethod="POST" formnovalidate
+                                    formaction="{{ url_for('documentation.delete_photo', photo_id=ph.id) }}"
+                                    onclick="return confirm('Hapus foto pendukung ini?')"
+                                    class="px-3 py-2 bg-red-100 border border-red-400 text-red-700 rounded-lg text-xs font-bold flex-shrink-0">
+                                    Hapus Foto
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div
+            class="p-6 bg-card-bg rounded-xl border-2 border-dashed border-border-light text-center text-text-muted text-sm">
+            Belum ada dokumentasi yang ditambahkan. Gunakan form di atas untuk menambahkan.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function detectImageMeta(fileInput, orientationInputId, previewBoxId) {
+        const file = fileInput.files && fileInput.files[0];
+        const oriEl = typeof orientationInputId === 'string'
+            ? document.getElementById(orientationInputId)
+            : orientationInputId;
+        const prevEl = typeof previewBoxId === 'string'
+            ? document.getElementById(previewBoxId)
+            : previewBoxId;
+
+        if (!file) {
+            if (prevEl) prevEl.classList.add('hidden');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = new Image();
+            img.onload = function () {
+                if (oriEl) {
+                    if (img.naturalWidth > img.naturalHeight) oriEl.value = 'landscape';
+                    else if (img.naturalHeight > img.naturalWidth) oriEl.value = 'portrait';
+                    else oriEl.value = 'square';
+                }
+            };
+            img.src = e.target.result;
+            if (prevEl) {
+                const imgTag = prevEl.querySelector('img');
+                if (imgTag) imgTag.src = e.target.result;
+                prevEl.classList.remove('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function addSupportRow() {
+        const container = document.getElementById('supportingRows');
+        const row = document.createElement('div');
+        row.className = 'flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-white rounded-xl border border-border-card';
+        row.innerHTML = `
+            <div class="w-14 h-14 rounded-lg bg-kraft/20 border border-border-light flex items-center justify-center overflow-hidden flex-shrink-0 hidden">
+                <img src="" alt="Preview" class="max-w-full max-h-full object-contain">
+            </div>
+            <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="file" name="supporting_photos" accept="image/*"
+                    class="w-full p-1.5 bg-white border border-border-card rounded-lg text-xs font-bold">
+                <input type="text" name="supporting_captions" placeholder="Keterangan foto pendukung (opsional)"
+                    class="w-full h-10 px-3 input-cardboard rounded-lg text-xs">
+                <input type="hidden" name="supporting_orientations" value="landscape">
+            </div>
+            <button type="button" onclick="this.parentElement.remove()"
+                class="px-3 py-2 bg-red-100 border border-red-400 text-red-700 rounded-lg text-xs font-bold flex-shrink-0">
+                Hapus
+            </button>
+        `;
+        const fileIn = row.querySelector('input[type="file"]');
+        const oriIn = row.querySelector('input[name="supporting_orientations"]');
+        const prevBox = row.firstElementChild;
+        fileIn.addEventListener('change', function () {
+            detectImageMeta(fileIn, oriIn, prevBox);
+        });
+        container.appendChild(row);
+    }
+
+    function editDoc(id) {
+        const dataBox = document.getElementById('doc-data-' + id);
+        const form = document.getElementById('docForm');
+
+        form.action = '/dashboard/documentation/edit/' + id;
+        form.elements['keterangan'].value = dataBox.querySelector('.data-keterangan').value;
+        form.elements['orientasi_utama'].value = dataBox.querySelector('.data-orientasi').innerText || 'landscape';
+        document.getElementById('fotoUtamaInput').required = false;
+
+        const mainUrl = dataBox.querySelector('.data-main-url').innerText;
+        const prevBox = document.getElementById('mainPhotoPreview');
+        if (mainUrl) {
+            prevBox.querySelector('img').src = mainUrl;
+            prevBox.classList.remove('hidden');
+        }
+
+        document.getElementById('existingPhotosContainer').innerHTML =
+            document.getElementById('doc-photos-html-' + id).innerHTML;
+        document.getElementById('supportingRows').innerHTML = '';
+
+        document.getElementById('docSubmitBtn').querySelector('span').innerText = 'Simpan Perubahan';
+        document.getElementById('docCancelEditBtn').classList.remove('hidden');
+        document.getElementById('docFormTitle').innerText = 'Edit Dokumentasi';
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelDocEdit() {
+        const form = document.getElementById('docForm');
+        form.action = "{{ url_for('documentation.add') }}";
+        form.reset();
+        document.getElementById('fotoUtamaInput').required = true;
+        document.getElementById('mainPhotoPreview').classList.add('hidden');
+        document.getElementById('existingPhotosContainer').innerHTML = '';
+        document.getElementById('supportingRows').innerHTML = '';
+        document.getElementById('docSubmitBtn').querySelector('span').innerText = 'Simpan Dokumentasi';
+        document.getElementById('docCancelEditBtn').classList.add('hidden');
+        document.getElementById('docFormTitle').innerText = 'Tambah Dokumentasi Baru';
+    }
+</script>
+{% endblock %}
