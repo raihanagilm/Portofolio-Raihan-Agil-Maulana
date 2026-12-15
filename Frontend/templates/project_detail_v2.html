@@ -1,72 +1,160 @@
 <!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ project.title }} — {{ profile.full_name }}</title>
-<meta name="description" content="{{ project.description[:160] }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/publik-v2.css?v=2">
-<script>try{var t=localStorage.getItem('v2-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    // Tema terakhir dipakai lagi; bawaan tetap gelap
+    try {
+      var temaTersimpan = localStorage.getItem('raihan-tema');
+      if (temaTersimpan === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+  
+  </script>
+  <title>{{ project.title }} — {{ profile.full_name }}</title>
+  <meta name="description" content="{{ project.description[:160] }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/publik-v2.css">
 </head>
-<body>
-<div class="bg" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="stars"></div></div>
-<header class="topbar"><div class="topbar-inner">
-  <button class="theme-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
-    <svg class="icon-moon" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd93b" d="M46 40A20 20 0 1 1 24 18a16 16 0 0 0 22 22z"/><path fill="#ffe27a" d="M50 10l1.8 4.2L56 16l-4.2 1.8L50 22l-1.8-4.2L44 16l4.2-1.8z"/></svg>
-    <svg class="icon-sun" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#ffb703" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/></g><circle cx="32" cy="32" r="14" fill="#ffd93b"/></svg>
-  </button>
-  <a class="brand" href="/v2">PORTOFOLIO<span class="brand-star">✦</span></a>
-  <div class="header-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span class="cloud c1"></span><span class="cloud c2"></span></div>
-  <nav class="topnav" aria-label="Navigasi utama">
-    <a href="/v2#tentang">Tentang</a><a href="/v2#proyek">Proyek</a><a href="/v2#pengalaman">Pengalaman</a>
-    <a href="/v2#pendidikan">Pendidikan</a><a href="/v2#dokumentasi">Dokumentasi</a>
-    <a class="nav-cta" href="/v2#kontak">Kontak</a>
+  <div class="progress" id="progress"></div>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="glow glow-c"></div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="theme-flash" id="themeFlash" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="header-sky" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+    </div>
+    <button class="theme-mark" id="themeMark" type="button" aria-pressed="false"
+      aria-label="Tema gelap aktif. Ketuk untuk tema terang" title="Ganti tema">
+      <svg class="theme-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="tmSunCore" cx="36%" cy="30%" r="78%">
+            <stop offset="0%" stop-color="#FFF9D6"/><stop offset="38%" stop-color="#FFE066"/>
+            <stop offset="72%" stop-color="#FFB020"/><stop offset="100%" stop-color="#FF7A18"/>
+          </radialGradient>
+          <linearGradient id="tmSunRay" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFC93C"/><stop offset="100%" stop-color="#FF7A18"/>
+          </linearGradient>
+          <radialGradient id="tmSunHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFB020" stop-opacity=".5"/>
+            <stop offset="62%" stop-color="#FF9F1C" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="#FF9F1C" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="tmMoon" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFEF2"/><stop offset="35%" stop-color="#FEF3C7"/>
+            <stop offset="68%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#F5B544"/>
+          </linearGradient>
+          <radialGradient id="tmMoonHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FDE68A" stop-opacity=".42"/>
+            <stop offset="62%" stop-color="#FCD34D" stop-opacity=".16"/>
+            <stop offset="100%" stop-color="#FCD34D" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="tmStar" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFDE7"/><stop offset="58%" stop-color="#FCD34D"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </radialGradient>
+          <path id="tmRayLong" d="M32 2.2Q36.2 9.5 35 17.4Q32 15.2 29 17.4Q27.8 9.5 32 2.2Z"/>
+          <path id="tmRayShort" d="M32 7.4Q34.9 12 34.1 17.2Q32 15.5 29.9 17.2Q29.1 12 32 7.4Z"/>
+          <path id="tmSparkle" d="M0-7.5Q1.3-1.3 7.5 0Q1.3 1.3 0 7.5Q-1.3 1.3-7.5 0Q-1.3-1.3 0-7.5Z"/>
+          <mask id="tmMoonCut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+            <rect x="0" y="0" width="64" height="64" fill="#fff"/>
+            <circle cx="39" cy="24" r="21.5" fill="#000"/>
+          </mask>
+        </defs>
+        <g class="sun-shape">
+          <circle cx="32" cy="32" r="31" fill="url(#tmSunHalo)"/>
+          <g class="sun-rays">
+            <g fill="url(#tmSunRay)">
+              <use href="#tmRayLong"/><use href="#tmRayLong" transform="rotate(45 32 32)"/>
+              <use href="#tmRayLong" transform="rotate(90 32 32)"/><use href="#tmRayLong" transform="rotate(135 32 32)"/>
+              <use href="#tmRayLong" transform="rotate(180 32 32)"/><use href="#tmRayLong" transform="rotate(225 32 32)"/>
+              <use href="#tmRayLong" transform="rotate(270 32 32)"/><use href="#tmRayLong" transform="rotate(315 32 32)"/>
+            </g>
+            <g fill="#FFC93C" opacity=".92">
+              <use href="#tmRayShort" transform="rotate(22.5 32 32)"/><use href="#tmRayShort" transform="rotate(67.5 32 32)"/>
+              <use href="#tmRayShort" transform="rotate(112.5 32 32)"/><use href="#tmRayShort" transform="rotate(157.5 32 32)"/>
+              <use href="#tmRayShort" transform="rotate(202.5 32 32)"/><use href="#tmRayShort" transform="rotate(247.5 32 32)"/>
+              <use href="#tmRayShort" transform="rotate(292.5 32 32)"/><use href="#tmRayShort" transform="rotate(337.5 32 32)"/>
+            </g>
+          </g>
+          <circle cx="32" cy="32" r="14.8" fill="url(#tmSunCore)"/>
+          <circle cx="32" cy="32" r="11.2" fill="none" stroke="#FFFFFF" stroke-opacity=".5"
+            stroke-width="1.4" stroke-dasharray="3 4" stroke-linecap="round"/>
+          <ellipse cx="26.4" cy="25.2" rx="6" ry="3.8" fill="#FFFFFF" opacity=".55" transform="rotate(-26 26.4 25.2)"/>
+          <circle cx="38.4" cy="38.2" r="1.6" fill="#EA580C" opacity=".32"/>
+          <circle cx="27.2" cy="41.6" r="1.2" fill="#EA580C" opacity=".28"/>
+          <circle cx="41.8" cy="29.4" r="1.1" fill="#EA580C" opacity=".26"/>
+        </g>
+        <g class="moon-shape">
+          <g class="moon-bob">
+            <circle cx="31" cy="33" r="30" fill="url(#tmMoonHalo)"/>
+            <g mask="url(#tmMoonCut)">
+              <circle cx="29.5" cy="33" r="23.5" fill="url(#tmMoon)"/>
+              <path d="M15.5 16.5A20.5 20.5 0 0 0 13.5 48.5" fill="none" stroke="#FFFFFF"
+                stroke-opacity=".65" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="17.5" cy="26.5" r="3.3" fill="#F59E0B" opacity=".26"/>
+              <circle cx="16.4" cy="25.4" r="2.2" fill="#D97706" opacity=".2"/>
+              <circle cx="21.5" cy="40.5" r="2.5" fill="#F59E0B" opacity=".24"/>
+              <circle cx="14.8" cy="38.5" r="1.7" fill="#D97706" opacity=".2"/>
+              <circle cx="24.5" cy="49.5" r="1.5" fill="#F59E0B" opacity=".22"/>
+            </g>
+            <g transform="translate(49 15)"><use href="#tmSparkle" class="twinkle-star" fill="url(#tmStar)"/></g>
+            <g transform="translate(55.5 31) scale(.72)"><use href="#tmSparkle" class="twinkle-star s2" fill="url(#tmStar)"/></g>
+            <g transform="translate(48.5 47) scale(.55)"><use href="#tmSparkle" class="twinkle-star s3" fill="url(#tmStar)"/></g>
+            <circle cx="43.5" cy="27" r="1.3" fill="#FDE68A"/>
+            <circle cx="52" cy="40.5" r="1" fill="#FEF3C7"/>
+          </g>
+        </g>
+      </svg>
+    </button>
+    <span class="header-title">Portofolio</span>
+    <nav class="topnav" id="topNav">
+      <a href="/v2#tentang">Tentang</a>
+      <a href="/v2#proyek">Proyek</a>
+      <a href="/v2#pengalaman">Pengalaman</a>
+      <a href="/v2#pendidikan">Pendidikan</a>
+      <a href="/v2#dokumentasi">Dokumentasi</a>
+      <a class="nav-cta" href="/v2#kontak">Kontak</a>
+    </nav>
+  </header>
+
+  <!-- Dock navigasi melayang di kanan, khusus mobile -->
+  <nav class="mobile-dock" id="mobileDock" aria-label="Navigasi bagian">
+    <a href="/v2#tentang" data-dock="tentang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.6 4-5.2 7-5.2s5.6 1.6 7 5.2"/></svg><span>Tentang</span></a>
+    <a href="/v2#proyek" data-dock="proyek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4l2 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 18.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Proyek</span></a>
+    <a href="/v2#pengalaman" data-dock="pengalaman"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11" rx="2"/><path d="M9 8V6.4A2.4 2.4 0 0 1 11.4 4h1.2A2.4 2.4 0 0 1 15 6.4V8M3.5 13h17"/></svg><span>Pengalaman</span></a>
+    <a href="/v2#pendidikan" data-dock="pendidikan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 22 9.5 12 14.5 2 9.5Z"/><path d="M6.5 12v4.2c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3V12"/><path d="M22 9.5v5"/></svg><span>Pendidikan</span></a>
+    <a href="/v2#dokumentasi" data-dock="dokumentasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2L9.5 4.5h5L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Dokumentasi</span></a>
+    <a href="/v2#kontak" data-dock="kontak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4.2 7.6 12 13.4l7.8-5.8"/></svg><span>Kontak</span></a>
   </nav>
-</div></header>
-<main>
-<section class="section detail">
-  <a class="back-link" href="/v2#proyek">← Kembali ke Proyek</a>
-  <p class="eyebrow">{{ project.category }}</p>
-  <h1>{{ project.title }}</h1>
-  <p class="lead">{{ project.description }}</p>
-  {% if project.tags %}<div class="tags">{% for tag in project.tags.split(',') %}<span>{{ tag.strip() }}</span>{% endfor %}</div>{% endif %}
-  {% if project.image_url %}<img class="detail-main" src="{{ project.image_url }}" alt="{{ project.title }}">{% endif %}
-  {% if project.content %}<div class="detail-content">{{ project.content }}</div>{% endif %}
-  {% if project.images %}
-  <h2 class="subhead">Galeri proyek</h2>
-  <div class="detail-gallery">
-    {% for image in project.images %}<img src="{{ image.image_url }}" alt="{{ project.title }}" loading="lazy">{% endfor %}
-  </div>
-  {% endif %}
-  <div class="project-links detail-links">
-    {% if project.demo_url %}<a href="{{ project.demo_url }}" target="_blank" rel="noopener">Demo</a>{% endif %}
-    {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
-  </div>
-  {% if related %}
-  <h2 class="subhead">Proyek lain</h2>
-  <div class="project-grid related-grid">
-    {% for item in related %}
-    <article class="project-card">
-      <div class="project-thumb">
-        {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
-        {% else %}<span class="thumb-initial">{{ item.title[0] }}</span>{% endif %}
-      </div>
-      <div class="project-body">
-        <p class="project-cat">{{ item.category }}</p>
-        <h3>{{ item.title }}</h3>
-        <p>{{ item.description }}</p>
-        <div class="project-links"><a href="/v2/project/{{ item.id }}">Detail</a></div>
-      </div>
-    </article>
-    {% endfor %}
-  </div>
-  {% endif %}
-  <button class="to-top" type="button" data-to-top aria-label="Gulir ke atas" title="Gulir ke atas">↑</button>
-</section>
-</main>
-<script src="/js/publik-v2.js?v=2"></script>
+
+
+  <main hidden>
+    <div class="project-grid" id="projectGrid">{% for project in [project] + related %}
+        <article class="project-card pop{% if loop.first %} featured{% endif %}" data-category="{{ project.category }}" data-content="{{ project.content or '' }}" data-images='{{ project.images|map(attribute="image_url")|list|tojson }}'>
+          <div class="preview">{% if project.image_url %}<img src="{{ project.image_url }}" alt="{{ project.title }}" loading="lazy">{% else %}<span class="preview-initial">{{ project.title[0] }}</span>{% endif %}</div>
+          <div class="project-body">
+            <div class="project-meta"><span class="project-num">{{ '%02d'|format(loop.index) }}</span><p class="project-cat">{{ project.category }}{% if loop.first %} · Unggulan{% endif %}</p></div>
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.description }}</p>
+            <div class="tags">{% if project.tags %}{% for tag in project.tags.split(',') %}<span>{{ tag.strip() }}</span>{% endfor %}{% endif %}</div>
+            <div class="project-links"><a href="/v2/project/{{ project.id }}">Detail</a>{% if project.demo_url %}<a href="{{ project.demo_url }}" target="_blank" rel="noopener">Demo ↗</a>{% endif %}{% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener">GitHub ↗</a>{% endif %}</div>
+          </div>
+        </article>
+{% endfor %}</div>
+    <div class="doc-grid"></div>
+  </main>
+  <section class="detail-view" id="detailView" hidden aria-label="Halaman detail">
+    <div class="detail-inner" id="detailInner"></div>
+  </section>
+  <script src="/js/publik-v2.js"></script>
 </body>
 </html>
