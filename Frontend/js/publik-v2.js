@@ -1147,7 +1147,7 @@
     inner.style.animation = '';
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     var title = document.getElementById('detailTitle');
-    document.title = (title ? title.textContent.trim() + ' — ' : '') + 'Raihan Agil Maulana — Portofolio';
+    document.title = (title ? title.textContent.trim() + ' | ' : '') + 'Raihan Agil Maulana | Portofolio';
     if (push) {
       var name = type === 'proyek'
         ? projectData(projectCards[index]).title
@@ -1168,7 +1168,7 @@
     view.hidden = true;
     inner.innerHTML = '';
     main.hidden = false;
-    document.title = 'Raihan Agil Maulana — Portofolio';
+    document.title = 'Raihan Agil Maulana | Portofolio';
     if (scrollBack !== false) {
       var target = document.getElementById(returnSection);
       if (target) target.scrollIntoView({ behavior: 'instant' });

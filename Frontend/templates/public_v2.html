@@ -12,14 +12,15 @@
     } catch (e) {}
   
   </script>
-  <title>{{ profile.full_name }} — Portofolio</title>
+  <title>{{ profile.full_name }} | Portofolio</title>
   <meta name="description" content="{{ (profile.bio or profile.title or "")[:160] }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/css/publik-v2.css">
+  <link rel="stylesheet" href="/css/publik-v2.css?v=3">
 </head>
+<body>
   <div class="progress" id="progress"></div>
   <div class="glow glow-a"></div>
   <div class="glow glow-b"></div>
@@ -141,7 +142,7 @@
     <!-- HERO B1: Midnight Blue Glass -->
     <section class="hero" id="beranda">
       {% for skill in skills[:5] %}
-      <span class="chip chip-{{ loop.index }}" title="{{ skill.name }}" role="img" aria-label="{{ skill.name }}">{% if skill.icon and (skill.icon.startswith('http') or skill.icon.startswith('/')) %}<img src="{{ skill.icon }}" alt="">{% else %}<b>{{ skill.name[0] }}</b>{% endif %}</span>
+      <span class="chip chip-{{ loop.index }}" title="{{ skill.name }}" role="img" aria-label="{{ skill.name }}">{% if skill.icon and (skill.icon.startswith('http') or skill.icon.startswith('/')) %}<img src="{{ skill.icon }}" alt="">{% elif skill.icon == 'cloud_upload' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>{% elif skill.icon == 'mail' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>{% else %}<b>{{ skill.name[0] }}</b>{% endif %}</span>
       {% endfor %}
       <div class="photo-wrap">
         <div class="rings" aria-hidden="true">
@@ -305,6 +306,6 @@
     <div class="detail-inner" id="detailInner"></div>
   </section>
 
-  <script src="/js/publik-v2.js"></script>
+  <script src="/js/publik-v2.js?v=3"></script>
 </body>
 </html>
