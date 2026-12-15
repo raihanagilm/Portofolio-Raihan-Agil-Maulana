@@ -8,9 +8,7 @@ public_bp = Blueprint('public', __name__)
 def admin_redirect():
     return redirect(url_for('auth.login_page'))
 
-@public_bp.route('/')
-def index():
-    # Log visitor for real-time analytics
+def _log_visitor():
     try:
         ip = request.headers.get('X-Forwarded-For', request.remote_addr)
         if ip and ',' in ip:
@@ -19,8 +17,12 @@ def index():
         vlog = VisitorLog(ip_address=ip, user_agent=ua, path=request.path)
         db.session.add(vlog)
         db.session.commit()
-    except Exception as e:
+    except Exception:
         db.session.rollback()
+
+@public_bp.route('/')
+def index():
+    _log_visitor()
 
     profile = Profile.query.first()
     if not profile:
@@ -47,6 +49,7 @@ def index():
 @public_bp.route('/v2')
 @public_bp.route('/v2/')
 def index_v2():
+    _log_visitor()
     profile = Profile.query.first()
     if not profile:
         profile = Profile()
