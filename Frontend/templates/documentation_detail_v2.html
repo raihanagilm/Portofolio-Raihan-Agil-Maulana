@@ -1,42 +1,51 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dokumentasi — {{ profile.full_name }}</title>
-  <meta name="description" content="{{ doc.keterangan[:160] }}">
-  <link rel="stylesheet" href="/css/publik-v2.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dokumentasi — {{ profile.full_name }}</title>
+<meta name="description" content="{{ doc.keterangan[:160] }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/publik-v2.css">
+<script>try{var t=localStorage.getItem('v2-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
-  <div class="glow glow-a"></div>
-  <div class="glow glow-b"></div>
-  <header class="topbar">
-    <a class="brand" href="/v2">{{ profile.full_name }}</a>
-    <nav class="topnav">
-      <a href="/v2#proyek">Proyek</a>
-      <a href="/v2#dokumentasi">Dokumentasi</a>
-      <a class="nav-cta" href="/v2#kontak">Kontak</a>
-    </nav>
-  </header>
-  <main>
-    <section class="section detail">
-      <a class="back-link" href="/v2#dokumentasi">← Kembali ke dokumentasi</a>
-      <p class="eyebrow">Dokumentasi</p>
-      <h1>{{ doc.keterangan }}</h1>
-      <img class="detail-main {{ doc.orientasi_utama or 'landscape' }}" src="{{ doc.foto_utama_url }}" alt="{{ doc.keterangan }}">
-      {% if doc.photos %}
-      <h2 class="subhead">Foto pendukung</h2>
-      <div class="detail-gallery">
-        {% for photo in doc.photos %}
-        <figure>
-          <img class="{{ photo.orientasi or 'landscape' }}" src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy">
-          {% if photo.keterangan %}<figcaption>{{ photo.keterangan }}</figcaption>{% endif %}
-        </figure>
-        {% endfor %}
-      </div>
-      {% endif %}
-      <button type="button" class="detail-back-up" aria-label="Gulir ke atas" title="Gulir ke atas" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-    </section>
-  </main>
+<div class="bg" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="stars"></div></div>
+<header class="topbar"><div class="topbar-inner">
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+    <svg class="icon-moon" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd93b" d="M46 40A20 20 0 1 1 24 18a16 16 0 0 0 22 22z"/><path fill="#ffe27a" d="M50 10l1.8 4.2L56 16l-4.2 1.8L50 22l-1.8-4.2L44 16l4.2-1.8z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#ffb703" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/></g><circle cx="32" cy="32" r="14" fill="#ffd93b"/></svg>
+  </button>
+  <a class="brand" href="/v2">PORTOFOLIO<span class="brand-star">✦</span></a>
+  <div class="header-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span class="cloud c1"></span><span class="cloud c2"></span></div>
+  <nav class="topnav" aria-label="Navigasi utama">
+    <a href="/v2#tentang">Tentang</a><a href="/v2#proyek">Proyek</a><a href="/v2#pengalaman">Pengalaman</a>
+    <a href="/v2#pendidikan">Pendidikan</a><a href="/v2#dokumentasi">Dokumentasi</a>
+    <a class="nav-cta" href="/v2#kontak">Kontak</a>
+  </nav>
+</div></header>
+<main>
+<section class="section detail">
+  <a class="back-link" href="/v2#dokumentasi">← Kembali ke Dokumentasi</a>
+  <p class="eyebrow">Dokumentasi</p>
+  <h1>{{ doc.keterangan }}</h1>
+  <img class="detail-main {{ doc.orientasi_utama or 'landscape' }}" src="{{ doc.foto_utama_url }}" alt="{{ doc.keterangan }}">
+  {% if doc.photos %}
+  <h2 class="subhead">Foto pendukung</h2>
+  <div class="detail-gallery">
+    {% for photo in doc.photos %}
+    <figure>
+      <img class="{{ photo.orientasi or 'landscape' }}" src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy">
+      {% if photo.keterangan %}<figcaption>{{ photo.keterangan }}</figcaption>{% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <button class="to-top" type="button" data-to-top aria-label="Gulir ke atas" title="Gulir ke atas">↑</button>
+</section>
+</main>
+<script src="/js/publik-v2.js"></script>
 </body>
 </html>

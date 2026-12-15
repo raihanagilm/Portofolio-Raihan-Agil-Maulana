@@ -1,213 +1,209 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ profile.full_name }} — Portofolio</title>
-  <meta name="description" content="{{ profile.bio[:160] if profile.bio else profile.title }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/publik-v2.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ profile.full_name }} — Portofolio</title>
+<meta name="description" content="{{ (profile.bio or profile.title or '')[:160] }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/publik-v2.css">
+<script>try{var t=localStorage.getItem('v2-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
-  <div class="glow glow-a"></div>
-  <div class="glow glow-b"></div>
+<div class="bg" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="stars"></div></div>
 
-  <header class="topbar">
-    <a class="brand" href="#beranda">{{ profile.full_name }}</a>
-    <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false">☰</button>
-    <nav class="topnav" id="topNav">
-      <a href="#tentang">Tentang</a>
-      <a href="#keahlian">Keahlian</a>
-      <a href="#proyek">Proyek</a>
-      <a href="#pengalaman">Pengalaman</a>
-      <a href="#dokumentasi">Dokumentasi</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+      <svg class="icon-moon" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="moonG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#f5b921"/></linearGradient></defs><path fill="url(#moonG)" d="M46 40A20 20 0 1 1 24 18a16 16 0 0 0 22 22z"/><circle cx="28" cy="30" r="3" fill="#e8a90c" opacity=".55"/><circle cx="34" cy="42" r="2.2" fill="#e8a90c" opacity=".45"/><path fill="#ffe27a" d="M50 10l1.8 4.2L56 16l-4.2 1.8L50 22l-1.8-4.2L44 16l4.2-1.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="sunG" cx=".4" cy=".4" r=".8"><stop offset="0" stop-color="#fff7ae"/><stop offset=".6" stop-color="#ffd93b"/><stop offset="1" stop-color="#ff9f1a"/></radialGradient></defs><g stroke="#ffb703" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/></g><circle cx="32" cy="32" r="14" fill="url(#sunG)"/></svg>
+    </button>
+    <a class="brand" href="#beranda">PORTOFOLIO<span class="brand-star">✦</span></a>
+    <div class="header-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span class="cloud c1"></span><span class="cloud c2"></span></div>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="#tentang">Tentang</a><a href="#proyek">Proyek</a><a href="#pengalaman">Pengalaman</a>
+      <a href="#pendidikan">Pendidikan</a><a href="#dokumentasi">Dokumentasi</a>
       <a class="nav-cta" href="#kontak">Kontak</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <!-- HERO B1: Midnight Blue Glass -->
-    <section class="hero" id="beranda">
-      {% for skill in skills[:5] %}
-      <span class="chip chip-{{ loop.index }}" title="{{ skill.name }}">{% if skill.icon and (skill.icon.startswith('http') or skill.icon.startswith('/')) %}<img src="{{ skill.icon }}" alt="{{ skill.name }}">{% else %}{{ skill.name }}{% endif %}</span>
-      {% endfor %}
+<nav class="dock" aria-label="Navigasi">
+  <a href="#tentang" data-nav="tentang"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span>Tentang</span></a>
+  <a href="#proyek" data-nav="proyek"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Proyek</span></a>
+  <a href="#pengalaman" data-nav="pengalaman"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/></svg><span>Pengalaman</span></a>
+  <a href="#pendidikan" data-nav="pendidikan"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/></svg><span>Pendidikan</span></a>
+  <a href="#dokumentasi" data-nav="dokumentasi"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Dokumentasi</span></a>
+  <a href="#kontak" data-nav="kontak"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Kontak</span></a>
+</nav>
 
-      <img class="hero-photo" src="/img/raihan-setengah.png" alt="Foto {{ profile.full_name }}">
-      <h1>{{ profile.full_name }}</h1>
-      <p class="hero-title">{{ profile.title }}</p>
-      {% if profile.location %}<p class="hero-loc">{{ profile.location }}</p>{% endif %}
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#proyek">Lihat Proyek</a>
-        <a class="btn btn-ghost" href="#kontak">Hubungi Saya</a>
-      </div>
-    </section>
+<main>
+<section class="hero" id="beranda">
+  <div class="chip-arena" id="chipArena" aria-hidden="true">
+    {% for skill in skills[:8] %}
+    <span class="skill-chip" title="{{ skill.name }}">
+      {% if skill.icon and (skill.icon.startswith('http') or skill.icon.startswith('/') or skill.icon.startswith('data:')) %}
+      <img src="{{ skill.icon }}" alt="" loading="lazy" onerror="this.remove()">
+      {% else %}<b>{{ skill.name[:2]|upper }}</b>{% endif %}
+    </span>
+    {% endfor %}
+  </div>
+  <div class="hero-photo-wrap">
+    <div class="ring ring1"></div><div class="ring ring2"></div>
+    <img class="hero-photo" src="/img/raihan-setengah.png" alt="Foto {{ profile.full_name }}">
+  </div>
+  <h1 class="rise">{{ profile.full_name }}</h1>
+  {% if profile.title %}<p class="hero-title rise">{{ profile.title }}</p>{% endif %}
+  {% if profile.show_location and profile.location %}<p class="hero-loc rise">{{ profile.location }}</p>{% endif %}
+  <div class="hero-actions rise">
+    <a class="btn btn-primary" href="#proyek">Lihat Proyek</a>
+    <a class="btn btn-ghost" href="#kontak">Hubungi Saya</a>
+  </div>
+</section>
 
-    <section class="section reveal" id="tentang">
-      <p class="eyebrow">Tentang</p>
-      <h2>Halo, saya {{ profile.full_name.split(' ')[0] }}.</h2>
-      <p class="lead">{{ profile.bio }}</p>
-    </section>
+{% if skills %}
+<div class="marquee" aria-label="Keahlian"><div class="marquee-track">
+  {% for round in range(2) %}{% for skill in skills %}<span>{{ skill.name }}</span><i>◆</i>{% endfor %}{% endfor %}
+</div></div>
+{% endif %}
 
-    <section class="section reveal" id="keahlian">
-      <p class="eyebrow">Keahlian</p>
-      <h2>Yang saya kuasai</h2>
-      <div class="skill-grid">
-        {% for skill in skills %}
-        <div class="skill-card">
-          {% if skill.icon and (skill.icon.startswith('http') or skill.icon.startswith('/')) %}<img class="skill-icon" src="{{ skill.icon }}" alt="" loading="lazy">{% endif %}
-          <b>{{ skill.name }}</b>
-          <span>{{ skill.category }}</span>
+<section class="section reveal" id="tentang">
+  <p class="eyebrow">01 · Tentang</p>
+  <h2>Halo, saya {{ profile.full_name.split(' ')[0] }}.</h2>
+  {% if profile.bio %}<p class="lead">{{ profile.bio }}</p>{% endif %}
+</section>
+
+<section class="section reveal" id="proyek">
+  <p class="eyebrow">02 · Proyek</p>
+  <h2>Karya pilihan</h2>
+  <div class="filters" id="filters">
+    <button class="filter active" type="button" data-filter="all">Semua</button>
+    {% for cat in projects|map(attribute='category')|unique %}
+    <button class="filter" type="button" data-filter="{{ cat }}">{{ cat }}</button>
+    {% endfor %}
+  </div>
+  <div class="project-stage" id="projectStage">
+    <div class="project-grid" id="projectGrid">
+      {% for project in projects %}
+      <article class="project-card{% if loop.first %} featured{% endif %}" data-category="{{ project.category }}">
+        <div class="project-thumb">
+          {% if project.image_url %}<img src="{{ project.image_url }}" alt="{{ project.title }}" loading="lazy">
+          {% else %}<span class="thumb-initial">{{ project.title[0] }}</span>{% endif %}
         </div>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section class="section reveal" id="proyek">
-      <p class="eyebrow">Proyek</p>
-      <h2>Karya pilihan</h2>
-      <div class="filters" id="filters">
-        <button class="filter active" data-filter="all">Semua</button>
-        {% for cat in projects|map(attribute='category')|unique %}
-        <button class="filter" data-filter="{{ cat }}">{{ cat }}</button>
-        {% endfor %}
-      </div>
-      <div class="project-grid" id="projectGrid">
-        {% for project in projects %}
-        <article class="project-card" data-category="{{ project.category }}">
-          <div class="project-thumb">
-            {% if project.image_url %}
-            <img src="{{ project.image_url }}" alt="{{ project.title }}" loading="lazy">
-            {% else %}
-            <span>{{ project.title[0] }}</span>
-            {% endif %}
+        <div class="project-body">
+          <p class="project-cat">{{ project.category }}</p>
+          <h3>{{ project.title }}</h3>
+          <p>{{ project.description }}</p>
+          {% if project.tags %}<div class="tags">{% for tag in project.tags.split(',') %}<span>{{ tag.strip() }}</span>{% endfor %}</div>{% endif %}
+          <div class="project-links">
+            <a href="/v2/project/{{ project.id }}">Detail</a>
+            {% if project.demo_url %}<a href="{{ project.demo_url }}" target="_blank" rel="noopener">Demo</a>{% endif %}
+            {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
           </div>
-          <div class="project-body">
-            <p class="project-cat">{{ project.category }}</p>
-            <h3>{{ project.title }}</h3>
-            <p>{{ project.description }}</p>
-            {% if project.tags %}
-            <div class="tags">
-              {% for tag in project.tags.split(',') %}<span>{{ tag.strip() }}</span>{% endfor %}
-            </div>
-            {% endif %}
-            {% if project.images %}
-            <div class="project-images">
-              {% for image in project.images %}<img src="{{ image.image_url }}" alt="{{ project.title }}" loading="lazy">{% endfor %}
-            </div>
-            {% endif %}
-            <div class="project-links">
-              <a href="/v2/project/{{ project.id }}">Detail</a>
-              {% if project.demo_url %}<a href="{{ project.demo_url }}" target="_blank" rel="noopener">Demo</a>{% endif %}
-              {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
-            </div>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-      <p class="empty" id="projectEmpty" hidden>Tidak ada proyek pada kategori ini.</p>
-    </section>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="stack-controls" id="stackControls">
+    <button type="button" id="stackPrev" aria-label="Proyek sebelumnya">‹</button>
+    <div class="stack-dots" id="stackDots"></div>
+    <span class="stack-count" id="stackCount"></span>
+    <button type="button" id="stackNext" aria-label="Proyek berikutnya">›</button>
+  </div>
+  <p class="empty" id="projectEmpty" hidden>Tidak ada proyek pada kategori ini.</p>
+</section>
 
-    <section class="section reveal" id="pengalaman">
-      <p class="eyebrow">Pengalaman</p>
-      <h2>Perjalanan saya</h2>
-      <div class="timeline">
-        {% for exp in experiences %}
-        <article class="timeline-item">
-          <p class="period">{{ exp.period }}</p>
-          <h3>{{ exp.position }}</h3>
-          <p class="company">{{ exp.company }} · {{ exp.category }}</p>
-          {% if exp.description %}<p>{{ exp.description }}</p>{% endif %}
-        </article>
-        {% endfor %}
+<section class="section reveal" id="pengalaman">
+  <p class="eyebrow">03 · Pengalaman</p>
+  <h2>Perjalanan saya</h2>
+  <div class="journey">
+    {% for exp in experiences %}
+    <article class="journey-item{% if loop.index is odd %} left{% else %} right{% endif %}">
+      <span class="journey-dot"></span>
+      <div class="journey-panel">
+        <span class="journey-year">{{ exp.period }}</span>
+        <p class="period">{{ exp.period }}</p>
+        <h3>{{ exp.position }}</h3>
+        <p class="company">{{ exp.company }}{% if exp.category %} <span class="role-badge">{{ exp.category }}</span>{% endif %}</p>
+        {% if exp.description %}<p>{{ exp.description }}</p>{% endif %}
       </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
 
-      {% if educations or certificates %}
-      <h2 class="subhead">Pendidikan &amp; Sertifikat</h2>
-      <div class="edu-grid">
-        {% for edu in educations + certificates %}
-        <article class="edu-card">
-          <p class="period">{{ edu.period }}</p>
-          <h3>{{ edu.degree }}</h3>
-          <p class="company">{{ edu.institution }}{% if edu.major %} · {{ edu.major }}{% endif %}</p>
-          {% if edu.description %}<p>{{ edu.description }}</p>{% endif %}
-          {% if edu.credential_url %}<p><a href="{{ edu.credential_url }}" target="_blank" rel="noopener">Lihat kredensial</a></p>{% endif %}
-        </article>
+<section class="section reveal" id="pendidikan">
+  <p class="eyebrow">04 · Pendidikan &amp; Sertifikat</p>
+  <h2>Pendidikan &amp; sertifikat</h2>
+  <div class="edu-grid">
+    {% for edu in educations + certificates %}
+    <article class="edu-card{% if loop.first %} edu-main{% endif %}">
+      <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="stampCircle{{ loop.index }}" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+        <circle cx="60" cy="60" r="56" class="stamp-ring"/>
+        <circle cx="60" cy="60" r="34" class="stamp-ring inner"/>
+        <text><textPath href="#stampCircle{{ loop.index }}">SERTIFIKAT • SERTIFIKAT •</textPath></text>
+        <path class="stamp-star" d="M60 42l5.5 12.5L79 56l-10 9 2.8 13.5L60 71.5l-11.8 7L51 65 41 56l13.5-1.5z"/>
+      </svg>
+      <span class="edu-ribbon">{{ edu.period }}</span>
+      <p class="edu-type">{{ 'Sertifikat' if edu.type == 'certificate' else 'Pendidikan' }}</p>
+      <h3>{{ edu.degree }}</h3>
+      <p class="company">{{ edu.institution }}{% if edu.major %} · {{ edu.major }}{% endif %}</p>
+      {% if edu.description %}<p>{{ edu.description }}</p>{% endif %}
+      {% if edu.credential_url %}<p><a class="credential" href="{{ edu.credential_url }}" target="_blank" rel="noopener">Lihat kredensial ↗</a></p>{% endif %}
+      <div class="edu-sign"></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section reveal" id="dokumentasi">
+  <p class="eyebrow">05 · Dokumentasi</p>
+  <h2>Album kegiatan</h2>
+  {% if documentations %}
+  <div class="doc-grid">
+    {% for doc in documentations %}
+    <article class="doc-card">
+      <span class="tape"></span>
+      <a class="doc-main-link" href="/v2/dokumentasi/{{ doc.id }}" aria-label="Lihat detail dokumentasi">
+        <img class="doc-main {{ doc.orientasi_utama or 'landscape' }}" src="{{ doc.foto_utama_url }}" alt="{{ doc.keterangan }}" loading="lazy">
+        <span class="doc-detail-hint">Lihat detail</span>
+      </a>
+      <p class="doc-caption">{{ doc.keterangan }}</p>
+      {% if doc.photos %}
+      <div class="doc-photos">
+        {% for photo in doc.photos[:4] %}
+        <img class="{{ photo.orientasi or 'landscape' }}" src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy">
         {% endfor %}
       </div>
       {% endif %}
-    </section>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="lead">Belum ada dokumentasi yang ditambahkan.</p>{% endif %}
+</section>
 
-    <section class="section reveal" id="dokumentasi">
-      <p class="eyebrow">Dokumentasi</p>
-      <h2>Galeri dokumentasi</h2>
-      {% if documentations %}
-      <div class="doc-grid">
-        {% for doc in documentations %}
-        <article class="doc-card">
-          <a href="/v2/dokumentasi/{{ doc.id }}"><img class="doc-main {{ doc.orientasi_utama or 'landscape' }}" src="{{ doc.foto_utama_url }}" alt="{{ doc.keterangan }}" loading="lazy"></a>
-          <p>{{ doc.keterangan }}</p>
-          {% if doc.photos %}
-          <div class="doc-photos">
-            {% for photo in doc.photos %}
-            <figure>
-              <img class="{{ photo.orientasi or 'landscape' }}" src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy">
-              {% if photo.keterangan %}<figcaption>{{ photo.keterangan }}</figcaption>{% endif %}
-            </figure>
-            {% endfor %}
-          </div>
-          {% endif %}
-        </article>
-        {% endfor %}
-      </div>
-      {% else %}
-      <p class="lead">Belum ada dokumentasi yang ditambahkan.</p>
-      {% endif %}
-    </section>
-
-    <section class="section reveal" id="kontak">
-      <p class="eyebrow">Kontak</p>
-      <h2>Mari bekerja sama</h2>
-      <p class="lead">Hubungi saya lewat jalur berikut.</p>
-      <div class="contact-grid">
-        {% if profile.show_email and profile.email %}
-        <a class="contact-card" href="mailto:{{ profile.email }}"><span>Email</span><b>{{ profile.email }}</b></a>
-        {% endif %}
-        {% if profile.show_phone and profile.phone %}
-        <a class="contact-card" href="tel:{{ profile.phone }}"><span>Telepon</span><b>{{ profile.phone }}</b></a>
-        {% endif %}
-        {% if profile.show_github and profile.github %}
-        <a class="contact-card" href="{{ profile.github }}" target="_blank" rel="noopener"><span>GitHub</span><b>{{ profile.github }}</b></a>
-        {% endif %}
-        {% if profile.show_linkedin and profile.linkedin %}
-        <a class="contact-card" href="{{ profile.linkedin }}" target="_blank" rel="noopener"><span>LinkedIn</span><b>{{ profile.linkedin }}</b></a>
-        {% endif %}
-        {% if profile.show_instagram and profile.instagram %}
-        <a class="contact-card" href="{{ profile.instagram }}" target="_blank" rel="noopener"><span>Instagram</span><b>{{ profile.instagram }}</b></a>
-        {% endif %}
-        {% if profile.show_facebook and profile.facebook %}
-        <a class="contact-card" href="{{ profile.facebook }}" target="_blank" rel="noopener"><span>Facebook</span><b>{{ profile.facebook }}</b></a>
-        {% endif %}
-        {% if profile.show_twitter and profile.twitter %}
-        <a class="contact-card" href="{{ profile.twitter }}" target="_blank" rel="noopener"><span>Twitter</span><b>{{ profile.twitter }}</b></a>
-        {% endif %}
-        {% if profile.show_youtube and profile.youtube %}
-        <a class="contact-card" href="{{ profile.youtube }}" target="_blank" rel="noopener"><span>YouTube</span><b>{{ profile.youtube }}</b></a>
-        {% endif %}
-        {% if profile.show_website and profile.website %}
-        <a class="contact-card" href="{{ profile.website }}" target="_blank" rel="noopener"><span>Website</span><b>{{ profile.website }}</b></a>
-        {% endif %}
-        {% if profile.show_resume and profile.resume_url %}
-        <a class="contact-card" href="{{ profile.resume_url }}" target="_blank" rel="noopener"><span>Resume</span><b>Unduh resume</b></a>
-        {% endif %}
-        {% if profile.show_location and profile.location %}
-        <div class="contact-card"><span>Lokasi</span><b>{{ profile.location }}</b></div>
-        {% endif %}
-      </div>
-    </section>
-  </main>
-
-  <script src="/js/publik-v2.js"></script>
+<section class="section reveal" id="kontak">
+  <p class="eyebrow">06 · Kontak</p>
+  <h2 class="contact-title">Mari terhubung</h2>
+  <div class="contact-list">
+    {% if profile.show_email and profile.email %}<a class="contact-row" href="mailto:{{ profile.email }}"><span>Email</span><b>{{ profile.email }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_phone and profile.phone %}<a class="contact-row" href="tel:{{ profile.phone }}"><span>Telepon</span><b>{{ profile.phone }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_github and profile.github %}<a class="contact-row" href="{{ profile.github }}" target="_blank" rel="noopener"><span>GitHub</span><b>{{ profile.github }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_linkedin and profile.linkedin %}<a class="contact-row" href="{{ profile.linkedin }}" target="_blank" rel="noopener"><span>LinkedIn</span><b>{{ profile.linkedin }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_instagram and profile.instagram %}<a class="contact-row" href="{{ profile.instagram }}" target="_blank" rel="noopener"><span>Instagram</span><b>{{ profile.instagram }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_facebook and profile.facebook %}<a class="contact-row" href="{{ profile.facebook }}" target="_blank" rel="noopener"><span>Facebook</span><b>{{ profile.facebook }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_twitter and profile.twitter %}<a class="contact-row" href="{{ profile.twitter }}" target="_blank" rel="noopener"><span>Twitter</span><b>{{ profile.twitter }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_youtube and profile.youtube %}<a class="contact-row" href="{{ profile.youtube }}" target="_blank" rel="noopener"><span>YouTube</span><b>{{ profile.youtube }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_website and profile.website %}<a class="contact-row" href="{{ profile.website }}" target="_blank" rel="noopener"><span>Website</span><b>{{ profile.website }}</b><i>↗</i></a>{% endif %}
+    {% if profile.show_resume and profile.resume_url %}<a class="contact-row" href="{{ profile.resume_url }}" target="_blank" rel="noopener"><span>Resume</span><b>Unduh resume</b><i>↗</i></a>{% endif %}
+    {% if profile.show_location and profile.location %}<div class="contact-row"><span>Lokasi</span><b>{{ profile.location }}</b><i>↗</i></div>{% endif %}
+  </div>
+</section>
+</main>
+<script src="/js/publik-v2.js"></script>
 </body>
 </html>
