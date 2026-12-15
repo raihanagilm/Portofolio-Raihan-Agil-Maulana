@@ -901,6 +901,7 @@ body.no-gsap .book-cover-leaf {
 .skill-tag {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 5px 10px;
   margin: 3px 4px 3px 0;
   border: 1px solid var(--border);
@@ -909,6 +910,14 @@ body.no-gsap .book-cover-leaf {
   font-weight: 500;
   color: var(--ink);
   background: var(--paper);
+}
+
+.skill-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 .editorial-note {

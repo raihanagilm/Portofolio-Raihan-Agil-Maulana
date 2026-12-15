@@ -70,8 +70,7 @@ CREATE TABLE IF NOT EXISTS skills (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(80) NOT NULL,
     category VARCHAR(50) DEFAULT 'Technical',
-    proficiency INT DEFAULT 85,
-    icon VARCHAR(50) DEFAULT 'code',
+    icon VARCHAR(255) DEFAULT 'code',
     is_visible BOOLEAN DEFAULT TRUE
 );
 
@@ -106,18 +105,27 @@ CREATE TABLE IF NOT EXISTS messages (
     is_read BOOLEAN DEFAULT FALSE
 );
 
--- Migrations (if tables already exist but missing these columns)
--- Run these one by one manually if you encounter errors during ALTER
--- ALTER TABLE profiles ADD COLUMN instagram VARCHAR(150) DEFAULT '';
--- ALTER TABLE skills ADD COLUMN is_visible BOOLEAN DEFAULT 1;
--- ALTER TABLE experiences ADD COLUMN category VARCHAR(50) DEFAULT 'Kerja';
--- ALTER TABLE experiences ADD COLUMN is_visible BOOLEAN DEFAULT 1;
-ALTER TABLE educations
-ADD COLUMN credential_url VARCHAR(255) DEFAULT '';
--- ALTER TABLE projects ADD COLUMN is_visible BOOLEAN DEFAULT 1;
-ALTER TABLE projects ADD COLUMN content TEXT;
+CREATE TABLE IF NOT EXISTS dokumentasi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    keterangan TEXT NOT NULL,
+    foto_utama_url VARCHAR(255) NOT NULL,
+    orientasi_utama VARCHAR(20) DEFAULT 'landscape',
+    is_visible BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
-ALTER TABLE projects ADD COLUMN projects_images VARCHAR(255);
+CREATE TABLE IF NOT EXISTS foto_dokumentasi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dokumentasi_id INT NOT NULL,
+    foto_url VARCHAR(255) NOT NULL,
+    keterangan TEXT DEFAULT '',
+    orientasi VARCHAR(20) DEFAULT 'landscape',
+    urutan INT DEFAULT 0,
+    FOREIGN KEY (dokumentasi_id) REFERENCES dokumentasi (id) ON DELETE CASCADE
+);
+
+-- Migrations (if upgrading from an older schema)
+-- ALTER TABLE skills MODIFY COLUMN icon VARCHAR(255) DEFAULT 'code';
 
 -- Seed Data
 

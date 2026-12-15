@@ -67,7 +67,7 @@
     twitter: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 4l11.733 16H20L8.267 4z"/><path d="M4 20l6.768-6.768M20 4l-6.768 6.768"/></svg>',
     globe: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
     mail: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
-    phone: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92V20a2 2 0 0 1-2 2h-4c-9.94 0-18-8.06-18-18V2a2 2 0 0 1 2-2h3.09a2 2 0 0 1 1.92 1.34l2.6 6.55a2 2 0 0 1-.48 2.22l-2.2 2.2a16 16 0 0 0 7.34 7.34l2.2-2.2a2 2 0 0 1 2.22-.48l6.55 2.6a2 2 0 0 1 1.34 1.92z"/></svg>',
+    phone: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     location: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
     download: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     building: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>',
@@ -75,6 +75,7 @@
     gradcap: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
     external: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
     code: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    cloud_upload: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>',
     send: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
     folder: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
     camera: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
@@ -168,11 +169,19 @@
     } else {
       cats.forEach(function (cat) {
         var b = '<div style="margin-bottom:12px;"><div class="meta-label" style="margin-bottom:6px;">' + icons.code + ' ' + esc(cat) + '</div><div>';
-        PD.skills.forEach(function (s) { if (s.category === cat) b += '<span class="skill-tag">' + esc(s.name) + '</span>'; });
+        PD.skills.forEach(function (s) {
+          if (s.category !== cat) return;
+          var iconHtml = '';
+          if (s.icon && (/^https?:\/\//i.test(s.icon) || s.icon.indexOf('/') === 0)) {
+            iconHtml = '<img class="skill-icon" src="' + esc(s.icon) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+          } else if (s.icon && icons[s.icon]) {
+            iconHtml = icons[s.icon];
+          }
+          b += '<span class="skill-tag">' + iconHtml + esc(s.name) + '</span>';
+        });
         b += '</div></div>';
         skillBlocks.push(b);
       });
-      skillBlocks.push('<div class="editorial-note"><p style="font-size:12px;color:var(--ink);font-weight:600;margin:0;">Total ' + PD.skills.length + ' keahlian tercatat</p></div>');
     }
     groups.push({
       sectionId: 'keahlian',

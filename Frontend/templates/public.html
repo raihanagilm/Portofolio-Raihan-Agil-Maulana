@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/css/publik.css?v=17">
+  <link rel="stylesheet" href="/css/publik.css?v=18">
   <link rel="stylesheet" href="/css/desk-ambient.css?v=6">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 </head>
@@ -282,7 +282,8 @@
       {% for skill in skills %}
     {
       name: {{ skill.name | tojson }},
-      category: {{ skill.category | tojson }}
+      category: {{ skill.category | tojson }},
+      icon: {{ (skill.icon or '') | tojson }}
     } {{ "," if not loop.last }}
     {% endfor %}
       ],
@@ -334,7 +335,7 @@
 
   <script src="/js/wind-sound.js?v=1"></script>
   <script src="/js/desk-leaves.js?v=7"></script>
-  <script src="/js/publik.js?v=14"></script>
+  <script src="/js/publik.js?v=16"></script>
 </body>
 
 </html>
