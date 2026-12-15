@@ -91,7 +91,9 @@
         if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy); }
         if (pr && b.x > pr.x1 - b.r && b.x < pr.x2 + b.r && b.y > pr.y1 - b.r && b.y < pr.y2 + b.r) {
           var dl = Math.abs(b.x - (pr.x1 - b.r)), dr = Math.abs(b.x - (pr.x2 + b.r));
-          if (dl < dr) { b.x = pr.x1 - b.r; b.vx = -Math.abs(b.vx); }
+          var dtTop = Math.abs(b.y - (pr.y1 - b.r));
+          if (dtTop < dl && dtTop < dr) { b.y = pr.y1 - b.r; b.vy = -Math.abs(b.vy); }
+          else if (dl < dr) { b.x = pr.x1 - b.r; b.vx = -Math.abs(b.vx); }
           else { b.x = pr.x2 + b.r; b.vx = Math.abs(b.vx); }
         }
       });
@@ -172,7 +174,10 @@
           c.style.opacity = '0'; c.style.zIndex = '10'; c.style.pointerEvents = 'none';
         }
       });
-      if (vis.length) stage.style.height = vis[current].offsetHeight + 18 + 'px';
+      if (vis.length) {
+        var maxH = Math.max.apply(null, vis.map(function (c) { return c.offsetHeight; }));
+        stage.style.height = maxH + 18 + 'px';
+      }
     }
     if (emptyBox) emptyBox.hidden = vis.length !== 0;
     if (dotsBox) {
@@ -252,5 +257,9 @@
 
   if (mq.addEventListener) mq.addEventListener('change', layout);
   window.addEventListener('resize', layout);
+  window.addEventListener('load', layout);
+  grid.querySelectorAll('img').forEach(function (img) {
+    if (!img.complete) img.addEventListener('load', layout);
+  });
   layout();
 })();
