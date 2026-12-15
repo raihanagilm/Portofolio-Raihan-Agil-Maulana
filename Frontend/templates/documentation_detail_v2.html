@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/css/publik-v2.css?v=3">
+  <link rel="stylesheet" href="/css/publik-v2.css?v=4">
 </head>
 <body data-detail-standalone="dokumentasi">
   <div class="progress" id="progress"></div>
@@ -154,7 +154,7 @@
             <p class="doc-support-label">Foto pendukung <b>{{ doc.photos|length }} foto</b></p>
             <div class="doc-thumbs">
               {% for photo in doc.photos %}
-              <span class="doc-thumb {{ ['t-a','t-b','t-c','t-d'][loop.index0 % 4] }}" data-caption="{{ photo.keterangan or '' }}"><img src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy"></span>
+              <span class="doc-thumb is-{{ photo.orientasi or 'landscape' }} {{ ['t-a','t-b','t-c','t-d'][loop.index0 % 4] }}" data-orient="{{ photo.orientasi or 'landscape' }}" data-caption="{{ photo.keterangan or '' }}"><img src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy"></span>
               {% endfor %}
             </div>
           </div>
@@ -164,6 +164,6 @@
   <section class="detail-view" id="detailView" hidden aria-label="Halaman detail">
     <div class="detail-inner" id="detailInner"></div>
   </section>
-  <script src="/js/publik-v2.js?v=3"></script>
+  <script src="/js/publik-v2.js?v=4"></script>
 </body>
 </html>

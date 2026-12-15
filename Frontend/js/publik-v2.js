@@ -1114,7 +1114,8 @@
       var cap = th.getAttribute('data-caption') || '';
       var media = im ? '<img src="' + esc(im.getAttribute('src')) + '" alt="' + esc(cap || title) + '">'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2L9.5 4.5h5L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>';
-      return '<figure><div class="sup-media doc-thumb ' + tc + '">' + media + '</div>' +
+      var supOrient = th.getAttribute('data-orient') === 'portrait' ? 'is-portrait' : 'is-landscape';
+      return '<figure><div class="sup-media doc-thumb ' + supOrient + ' ' + tc + '">' + media + '</div>' +
         '<figcaption><b>Foto pendukung ' + (i + 1) + '</b>' + esc(cap) + '</figcaption></figure>';
     }).join('');
     var mainImg = photo ? photo.querySelector('img') : null;

@@ -1304,3 +1304,30 @@ html[data-theme="light"] .doc-detail-mat{border-color:rgba(21,101,192,.32);box-s
 .detail-hero img,.gal-media img,.other-media img{width:100%;height:100%;object-fit:cover;display:block}
 .sup-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .doc-detail-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Foto Dokumentasi tampil utuh sesuai orientasi asli:
+   bingkai mengikuti rasio foto (portrait tinggi, landscape lebar),
+   tidak dipaksa object-fit:cover ke bingkai berlawanan arah. */
+.doc-card.is-landscape .doc-photo,
+.doc-card.is-portrait .doc-photo,
+.doc-detail-photo.is-landscape,
+.doc-detail-photo.is-portrait{aspect-ratio:auto}
+.doc-photo:has(img),.doc-detail-photo:has(img){
+  background:linear-gradient(165deg,#F7FBFF,#DCEBFD)}
+.doc-photo:has(img)::before,.doc-detail-photo:has(img)::before{display:none}
+.doc-photo img,.doc-detail-photo img{
+  position:relative;inset:auto;display:block;margin:0 auto;
+  width:auto;height:auto;max-width:100%;max-height:min(78vh,760px);
+  object-fit:contain}
+.doc-detail-photo.is-portrait{max-width:640px}
+.doc-thumb.is-landscape{aspect-ratio:4/3;flex:1 1 126px;max-width:150px}
+.doc-thumb.is-portrait{aspect-ratio:3/4;flex:0 1 96px;max-width:96px}
+.doc-thumb img{object-fit:contain;background:linear-gradient(165deg,#F7FBFF,#DCEBFD)}
+.doc-detail-support .sup-media.is-landscape{aspect-ratio:4/3}
+.doc-detail-support .sup-media.is-portrait{aspect-ratio:3/4;max-width:340px;margin:0 auto}
+.doc-detail-support .sup-media img{object-fit:contain;
+  background:linear-gradient(165deg,#F7FBFF,#DCEBFD)}
+@media (max-width:760px){
+  .doc-photo img,.doc-detail-photo img{max-height:72vh}
+  .doc-thumb.is-portrait{flex-basis:84px;max-width:84px}
+}
