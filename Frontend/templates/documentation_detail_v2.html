@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dokumentasi — {{ profile.full_name }}</title>
+  <meta name="description" content="{{ doc.keterangan[:160] }}">
+  <link rel="stylesheet" href="/css/publik-v2.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <header class="topbar">
+    <a class="brand" href="/v2">{{ profile.full_name }}</a>
+    <nav class="topnav">
+      <a href="/v2#proyek">Proyek</a>
+      <a href="/v2#dokumentasi">Dokumentasi</a>
+      <a class="nav-cta" href="/v2#kontak">Kontak</a>
+    </nav>
+  </header>
+  <main>
+    <section class="section detail">
+      <a class="back-link" href="/v2#dokumentasi">← Kembali ke dokumentasi</a>
+      <p class="eyebrow">Dokumentasi</p>
+      <h1>{{ doc.keterangan }}</h1>
+      <img class="detail-main {{ doc.orientasi_utama or 'landscape' }}" src="{{ doc.foto_utama_url }}" alt="{{ doc.keterangan }}">
+      {% if doc.photos %}
+      <h2 class="subhead">Foto pendukung</h2>
+      <div class="detail-gallery">
+        {% for photo in doc.photos %}
+        <figure>
+          <img class="{{ photo.orientasi or 'landscape' }}" src="{{ photo.foto_url }}" alt="{{ photo.keterangan or doc.keterangan }}" loading="lazy">
+          {% if photo.keterangan %}<figcaption>{{ photo.keterangan }}</figcaption>{% endif %}
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <button type="button" class="detail-back-up" aria-label="Gulir ke atas" title="Gulir ke atas" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    </section>
+  </main>
+</body>
+</html>
